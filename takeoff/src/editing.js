@@ -25,17 +25,24 @@ function wallHeightState(shape) {
 }
 
 /**
- * The offset that moves a whole ring by `offset` without leaving the sheet.
- * Clamping each vertex on its own would squash a shape near the edge and
- * change what it measures; the copy must be the same shape, moved.
+ * The shift, along one axis, that moves a whole shape by `offset` without
+ * leaving the sheet. Clamping each vertex on its own would squash a shape
+ * near the edge and change what it measures; the copy must be the same
+ * shape, moved. When the full offset fits neither way, move as far as the
+ * sheet allows in the roomier direction, so the copy is still visible.
  */
 function rigidNudge(coords, offset) {
   if (!coords.length) return 0;
-  const hi = Math.max(...coords);
-  const lo = Math.min(...coords);
+  let hi = -Infinity;
+  let lo = Infinity;
+  for (const v of coords) {
+    if (v > hi) hi = v;
+    if (v < lo) lo = v;
+  }
   if (hi + offset <= 1) return offset;
   if (lo - offset >= 0) return -offset;
-  return 0;
+  const up = 1 - hi;
+  return up >= lo ? up : -lo;
 }
 
 /**

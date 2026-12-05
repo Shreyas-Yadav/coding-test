@@ -200,10 +200,11 @@ export function describeShape(shape, cond, fmt = {}) {
   const n2 = fmt.n2 || ((v) => (Number(v) || 0).toFixed(2));
   const area = n2(c.area_sf || 0);
   const lf = n2(c.perimeter_lf || 0);
-  // a dimensional shape with no stored quantity has not been measured (its
-  // sheet has no scale yet); quoting "0.00 SF" would present a gap as a value
+  // a dimensional shape with no stored quantity has not been measured (no
+  // sheet scale yet, or too few vertices to price); quoting "0.00 SF" would
+  // present a gap as a value
   if (shape.measure_role !== "count" && c.area_sf == null && c.perimeter_lf == null) {
-    return `${tag} - not measured (sheet has no scale)`;
+    return `${tag} - not measured yet`;
   }
   switch (shape.measure_role) {
     case "count":

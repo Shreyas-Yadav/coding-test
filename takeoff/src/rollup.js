@@ -171,10 +171,12 @@ export function measurementBreakdown(shapes, conditionId, cond) {
     } else if (s.measure_role === "surface_area") {
       const lf = c.perimeter_lf || 0;
       // the height the stored area was priced at, never re-derived here
-      const { height_ft: h, source } = measuredWallHeight(s, cond);
+      // (`stale`: the stored area was priced at a height the wall no longer
+      // resolves to, so `h` is the height that area implies)
+      const { height_ft: h, source, stale } = measuredWallHeight(s, cond);
       rows.push({
         n: rows.length + 1, id: s.id, role: "wall",
-        lf, h, source, sf: c.area_sf ?? lf * h,
+        lf, h, source, ...(stale ? { stale: true } : {}), sf: c.area_sf ?? lf * h,
       });
     }
   }

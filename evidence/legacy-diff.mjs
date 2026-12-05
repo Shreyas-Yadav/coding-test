@@ -1,6 +1,8 @@
 // Load the same older-build-shaped files through the ORIGINAL engine (commit
 // 4bc978a, checked out as a worktree) and the FIXED engine, and compare the
-// reports. Usage: node evidence/legacy-diff.mjs <baseline-takeoff-dir>
+// reports. Usage:
+//   git worktree add ../coding-test-baseline 4bc978a
+//   node evidence/legacy-diff.mjs            (or pass <baseline-takeoff-dir>)
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 const here = new URL(".", import.meta.url).pathname;

@@ -384,3 +384,64 @@ test("JSON text keeps the wall state", () => {
   assert.equal(doc.shapes[0].height_source, "override");
   assert.equal(doc.shapes[0].height_ft, 0);
 });
+
+// ---------------------------------------------------------------------------
+// review follow-ups
+// ---------------------------------------------------------------------------
+
+test("a blank or non-numeric height is refused, never read as zero", () => {
+  const s = sessionWith([wall()]);
+  for (const bad of [" ", "\t", [], [5], true, {}]) {
+    assert.throws(() => s.set_measurement_height({ shape_id: "w", height: bad }), UserError, JSON.stringify(bad));
+    assert.throws(() => s.set_condition_height({ condition_id: "c-wall", height: bad }), UserError, JSON.stringify(bad));
+    assert.throws(() => s.commit_measurement({
+      sheet_id: "A101", condition_id: "c-wall", measure_role: "surface_area",
+      verts_norm: [[0.1, 0.1], [0.4, 0.1]], height_ft: bad,
+    }), UserError, JSON.stringify(bad));
+  }
+  assert.equal(s.shape("w").computed.area_sf, 270, "nothing was changed");
+  assert.throws(() => setWallHeight(wall(), " ", sheetA, cWall));
+});
+
+test("a zero-area wall with a mis-spelled height_source keeps its zero on load", () => {
+  const raw = legacyDoc({ height_source: "Override", height_ft: 0,
+    computed: { area_sf: 0, perimeter_lf: 40.8 } });
+  const { session, healed } = Session.load(raw);
+  assert.equal(healed, 0);
+  assert.equal(session.shape("shp-wall-a").computed.area_sf, 0);
+});
+
+test("a duplicate of a shape too wide to nudge by the full offset still moves, rigidly", () => {
+  const wide = wall({ verts_norm: [[0.01, 0.01], [0.99, 0.99]] });
+  const [copy] = duplicateShape(wide, sheetA, conditions);
+  assert.notDeepEqual(copy.verts_norm, wide.verts_norm, "the copy is visible");
+  assert.equal(copy.computed.perimeter_lf, wide.computed.perimeter_lf, "and the same shape");
+});
+
+test("the agent's list and the breakdown flag a height inferred from an older stored area", () => {
+  const { session } = Session.load(legacyDoc({}, 10)); // cached at 9, condition 10
+  const row = session.list_measurements().find((r) => r.id === "shp-wall-a");
+  assert.equal(row.height_stale, true);
+  const b = measurementBreakdown(session.shapes, "c-wall", session.condition("c-wall"))
+    .find((r) => r.id === "shp-wall-a");
+  assert.equal(b.stale, true);
+  const { session: consistent } = Session.load(demo());
+  const fresh = consistent.list_measurements().find((r) => r.id === "shp-wall-a");
+  assert.equal(fresh.height_stale, undefined, "a consistent wall carries no flag");
+});
+
+test("the 'not measured' readout does not blame the sheet scale", () => {
+  const s = { measure_role: "surface_area", verts_norm: [[0, 0]], computed: {} };
+  assert.doesNotMatch(describeShape(s, cWall), /no scale/);
+});
+
+test("committing a non-wall with a height_ft ignores the height rather than failing", () => {
+  const s = sessionWith([]);
+  const res = s.commit_measurement({
+    sheet_id: "A101", condition_id: "c-wall", measure_role: "linear",
+    verts_norm: [[0.1, 0.1], [0.4, 0.1]], height_ft: 0,
+  });
+  assert.equal(res.computed.perimeter_lf, 30);
+  assert.equal(s.shape(res.id).height_ft, undefined);
+  assert.equal(s.shape(res.id).height_source, undefined);
+});

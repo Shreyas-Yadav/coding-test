@@ -28,7 +28,7 @@ export class UserError extends Error {}
  * checked before coercion.
  */
 function heightArgToFeet(height, units, what) {
-  const n = typeof height === "boolean" ? null : numOrNull(height);
+  const n = numOrNull(height);
   if (n == null || n < 0) {
     throw new UserError(`Provide ${what} as a non-negative number (0 is allowed).`);
   }
@@ -120,14 +120,13 @@ export class Session {
       throw new UserError(`Unknown measure_role "${measure_role}".`);
     }
     const isWall = measure_role === "surface_area";
-    if (height_ft !== undefined && height_ft !== null && !isWall) {
-      throw new UserError("Only a wall (surface_area) measurement carries a height.");
-    }
     // `height_ft` is in FEET, as its name says (set_measurement_height takes
-    // display units). Omitted or null means "follow the condition".
+    // display units). Omitted or null means "follow the condition". Only a
+    // wall carries a height: on any other role it is ignored (callers that
+    // always send one keep working) and never stored.
     let own = null;
     if (isWall && height_ft !== undefined && height_ft !== null) {
-      own = typeof height_ft === "boolean" ? null : numOrNull(height_ft);
+      own = numOrNull(height_ft);
       if (own == null || own < 0) {
         throw new UserError("height_ft must be a non-negative number of feet (0 is allowed).");
       }
@@ -212,8 +211,9 @@ export class Session {
           // the height the wall's stored area was priced at, and whether it
           // is the wall's own or its condition's
           ...(s.measure_role === "surface_area"
-            ? (({ height_ft, source }) => ({ height_ft, height_source: source }))(
-                measuredWallHeight(s, cond))
+            ? (({ height_ft, source, stale }) => ({
+                height_ft, height_source: source, ...(stale ? { height_stale: true } : {}),
+              }))(measuredWallHeight(s, cond))
             : {}),
           describe: describeShape(s, cond),
         };

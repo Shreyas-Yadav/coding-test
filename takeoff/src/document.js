@@ -14,6 +14,7 @@ import { TAKEOFF_SCHEMA } from "./constants.js";
 import { priceShape, needsMetrics } from "./pricing.js";
 import { repairConditionMultipliers } from "./multiplier.js";
 import { validateShape, validateCondition, isHeightSource } from "./model.js";
+import { numOrNull } from "./num.js";
 
 /** The condition keys a saved document carries. */
 const CONDITION_KEYS = [
@@ -97,14 +98,21 @@ export function parseTakeoffDocument(raw) {
     const kept = pick(s, SHAPE_KEYS);
     // An unreadable height_source is one bad field, not a bad measurement:
     // dropping the whole wall would take its quantities out of the report.
-    // Forget the field, which reads the wall the way an older build did (and
-    // leaves its stored numbers exactly as saved), and say so.
+    // Repair it to an explicit source and say so. It must stay EXPLICIT: an
+    // absent source marks an older-build record, which the load-time heal
+    // re-prices when it reads 0 SF -- that would overwrite a stated zero.
+    // A record that carries a source at all was written by a build with
+    // per-wall heights, so a stated height_ft (0 included) is an override.
     if (kept.height_source !== undefined && !isHeightSource(kept.height_source)) {
+      const was = kept.height_source;
+      const spelled = typeof was === "string" ? was.trim().toLowerCase() : "";
+      const h = numOrNull(kept.height_ft);
+      kept.height_source = isHeightSource(spelled) ? spelled
+        : h != null && h >= 0 ? "override" : "condition";
       notes.push(
-        `Measurement ${kept.id}: unknown height_source ${JSON.stringify(kept.height_source)} - ` +
-        "read as a wall saved before per-wall heights. Check its height.",
+        `Measurement ${kept.id}: unknown height_source ${JSON.stringify(was)} - ` +
+        `read as "${kept.height_source}". Check its height.`,
       );
-      delete kept.height_source;
     }
     const errs = validateShape(kept);
     if (errs.length) {
