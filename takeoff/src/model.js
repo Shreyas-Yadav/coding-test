@@ -48,7 +48,7 @@
 //   origin        ShapeOrigin
 //
 // ---------------------------------------------------------------------------
-// Wall height (in progress)
+// Wall height
 // ---------------------------------------------------------------------------
 // Walls used to be quantified at their condition's height and nothing else.
 // Estimators need a height per wall: a stair soffit is not the room, and a
@@ -59,12 +59,17 @@
 //
 //   height_source: "condition"  the wall follows its condition's height and
 //                               re-flows when the condition's height changes.
-//                               `height_ft` is not meaningful in this state.
+//                               It carries no `height_ft` (clearing removes it).
 //   height_source: "override"   the wall states its own height in `height_ft`
 //                               and the condition's height does not reach it.
+//                               0 is a stated height: zero wall area, and the
+//                               length still counts.
 //
-// A shape written before these fields existed carries neither; it means
-// "condition". See TASK_SPECIFICATION.md for the behaviour still owed.
+// A shape written before `height_source` existed is read the way the build
+// that wrote it priced it (`height_ft || condition`): a positive `height_ft`
+// is an override, 0 or absent follows the condition. Its stored quantities
+// are never re-priced on load. `resolveWallHeight` in pricing.js is the one
+// place this rule lives; every pricer and report goes through it.
 //
 // ---------------------------------------------------------------------------
 // ShapeOrigin

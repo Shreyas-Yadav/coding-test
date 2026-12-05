@@ -6,8 +6,37 @@
 // Every operation here returns NEW records; nothing mutates in place. The
 // caller owns the shape list.
 
-import { priceShape } from "./pricing.js";
+import { priceShape, wallHeightSource } from "./pricing.js";
 import { mintId } from "./model.js";
+import { numOrNull } from "./num.js";
+
+/**
+ * A wall's height state as it travels on a copy: the stated height (0
+ * included) and its source, normalised so a pasted wall is in exactly the
+ * state the original was. A height is not measured off the drawing, so it is
+ * the one thing about a wall that a paste onto another scale does not
+ * re-measure. Non-walls carry nothing.
+ */
+function wallHeightState(shape) {
+  if (shape?.measure_role !== "surface_area") return {};
+  return wallHeightSource(shape) === "override"
+    ? { height_ft: numOrNull(shape.height_ft), height_source: "override" }
+    : { height_source: "condition" };
+}
+
+/**
+ * The offset that moves a whole ring by `offset` without leaving the sheet.
+ * Clamping each vertex on its own would squash a shape near the edge and
+ * change what it measures; the copy must be the same shape, moved.
+ */
+function rigidNudge(coords, offset) {
+  if (!coords.length) return 0;
+  const hi = Math.max(...coords);
+  const lo = Math.min(...coords);
+  if (hi + offset <= 1) return offset;
+  if (lo - offset >= 0) return -offset;
+  return 0;
+}
 
 /**
  * Lift a shape onto the clipboard. The clipboard entry is deliberately not a
@@ -22,7 +51,7 @@ export function copyShape(shape) {
     verts_norm_voids: (shape.verts_norm_voids || []).map((r) => r.map((v) => [...v])),
     label: shape.label,
     from_sheet: shape.sheet_id,
-    ...(shape.height_ft ? { height_ft: shape.height_ft } : {}),
+    ...wallHeightState(shape),
     ...(shape.rise_ft != null ? { rise_ft: shape.rise_ft } : {}),
     ...(shape.drop_ft != null ? { drop_ft: shape.drop_ft } : {}),
   };
@@ -38,18 +67,13 @@ export function pasteShapes(clipboard, target, conditions, offset = 0.03) {
   const conds = new Map((conditions || []).map((c) => [c.id, c]));
   return (clipboard || []).map((entry) => {
     const sameSheet = entry.from_sheet === target.sheet_id;
-    const verts = entry.verts_norm.map(([x, y]) =>
-      sameSheet
-        ? [Math.min(0.999, x + offset), Math.min(0.999, y + offset)]
-        : [x, y],
-    );
-    const voids = (entry.verts_norm_voids || []).map((ring) =>
-      ring.map(([x, y]) =>
-        sameSheet
-          ? [Math.min(0.999, x + offset), Math.min(0.999, y + offset)]
-          : [x, y],
-      ),
-    );
+    // one rigid shift for the outer ring and its voids alike
+    const all = [entry.verts_norm, ...(entry.verts_norm_voids || [])].flat();
+    const dx = sameSheet ? rigidNudge(all.map((v) => v[0]), offset) : 0;
+    const dy = sameSheet ? rigidNudge(all.map((v) => v[1]), offset) : 0;
+    const move = ([x, y]) => [x + dx, y + dy];
+    const verts = entry.verts_norm.map(move);
+    const voids = (entry.verts_norm_voids || []).map((ring) => ring.map(move));
     const shape = {
       id: mintId("shp"),
       sheet_id: target.sheet_id,
@@ -58,7 +82,7 @@ export function pasteShapes(clipboard, target, conditions, offset = 0.03) {
       verts_norm: verts,
       ...(voids.length ? { verts_norm_voids: voids } : {}),
       ...(entry.label ? { label: entry.label } : {}),
-      ...(entry.height_ft ? { height_ft: entry.height_ft } : {}),
+      ...wallHeightState(entry),
       ...(entry.rise_ft != null ? { rise_ft: entry.rise_ft } : {}),
       ...(entry.drop_ft != null ? { drop_ft: entry.drop_ft } : {}),
       origin: { method: "manual", copied: true },
@@ -86,8 +110,9 @@ export function setWallHeight(shape, heightFt, sheet, cond) {
   if (shape.measure_role !== "surface_area") {
     throw new Error("Only a wall measurement carries a height.");
   }
-  const h = Number(heightFt);
-  if (!Number.isFinite(h) || h < 0) {
+  // null / "" are "no value", not 0: Number(null) would silently state zero
+  const h = numOrNull(heightFt);
+  if (h == null || h < 0) {
     throw new Error("A wall height must be a finite, non-negative number of feet.");
   }
   const next = { ...shape, height_ft: h, height_source: "override" };
@@ -97,7 +122,10 @@ export function setWallHeight(shape, heightFt, sheet, cond) {
 /** Put a wall back on its condition's height. */
 export function clearWallHeight(shape, sheet, cond) {
   if (shape.measure_role !== "surface_area") return shape;
-  const next = { ...shape, height_ft: 0, height_source: "condition" };
+  // Remove the stated height rather than writing 0: a stored 0 is "a height
+  // of zero", and the cleared state must stay distinguishable from it on disk.
+  const { height_ft: _dropped, ...rest } = shape;
+  const next = { ...rest, height_source: "condition" };
   return { ...next, computed: priceShape(next, sheet.dims, sheet.feet_per_px, cond) };
 }
 
@@ -106,8 +134,8 @@ export function clearWallHeight(shape, sheet, cond) {
  * it. Sheets are keyed by id so each wall reprices against its own scale.
  */
 export function changeConditionHeight(conditions, shapes, conditionId, heightFt, sheets) {
-  const h = Number(heightFt);
-  if (!Number.isFinite(h) || h < 0) {
+  const h = numOrNull(heightFt);
+  if (h == null || h < 0) {
     throw new Error("A condition height must be a finite, non-negative number of feet.");
   }
   const nextConditions = conditions.map((c) =>
@@ -119,6 +147,8 @@ export function changeConditionHeight(conditions, shapes, conditionId, heightFt,
   const nextShapes = shapes.map((s) => {
     if (s.condition_id !== conditionId) return s;
     if (s.measure_role !== "surface_area") return s;
+    // a wall that states its own height is not reached by its condition's
+    if (wallHeightSource(s) === "override") return s;
     const sheet = sheetById.get(s.sheet_id);
     if (!sheet || !sheet.feet_per_px) return s;
     return {

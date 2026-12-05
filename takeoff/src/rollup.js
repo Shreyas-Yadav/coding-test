@@ -19,6 +19,7 @@
 // export keys must remain stable.
 
 import { round2 } from "./num.js";
+import { measuredWallHeight } from "./pricing.js";
 
 /** Add one shape's contribution into an accumulator, by role. */
 export function accumulateRole(acc, shape) {
@@ -169,10 +170,11 @@ export function measurementBreakdown(shapes, conditionId, cond) {
       });
     } else if (s.measure_role === "surface_area") {
       const lf = c.perimeter_lf || 0;
-      const h = Number(s.height_ft) || Number(cond?.height_ft) || 0;
+      // the height the stored area was priced at, never re-derived here
+      const { height_ft: h, source } = measuredWallHeight(s, cond);
       rows.push({
         n: rows.length + 1, id: s.id, role: "wall",
-        lf, h, sf: c.area_sf ?? lf * h,
+        lf, h, source, sf: c.area_sf ?? lf * h,
       });
     }
   }

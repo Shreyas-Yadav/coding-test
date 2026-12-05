@@ -36,17 +36,72 @@ export function linearVerticalFt(shape, cond) {
 }
 
 /**
- * The height, in feet, that a wall (surface_area) measurement is quantified
- * at.
+ * Where a wall's height comes from: "override" (the wall states its own) or
+ * "condition" (it follows its condition, live).
  *
- * A wall takes its condition's height by default. A wall may also carry a
- * height of its own -- see `height_ft` / `height_source` on the shape record
- * in `model.js`.
+ * An explicit `height_source` is authoritative. A record written by an older
+ * build carries no `height_source`; that build priced a wall at
+ * `height_ft || condition`, so a POSITIVE `height_ft` already won over the
+ * condition and 0 / absent already fell back to it. Reading the old record
+ * the same way keeps both its cached numbers and its behaviour.
+ *
+ * An "override" with no usable `height_ft` states nothing, so it follows the
+ * condition rather than inventing a height.
  */
-export function wallHeightFt(shape, cond) {
-  const own = Number(shape?.height_ft);
-  return own || Number(cond?.height_ft) || 0;
+export function wallHeightSource(shape) {
+  const own = numOrNull(shape?.height_ft);
+  if (shape?.height_source === "override") return own != null && own >= 0 ? "override" : "condition";
+  if (shape?.height_source === "condition") return "condition";
+  return own != null && own > 0 ? "override" : "condition";
 }
+
+/**
+ * The height a wall is priced at NOW, and where it comes from. The one
+ * resolver: the pricer and every report go through it, so no two surfaces can
+ * disagree about which height applies. A stated 0 is a stated height.
+ *
+ * @returns {{ height_ft: number, source: "override" | "condition" }}
+ */
+export function resolveWallHeight(shape, cond) {
+  const source = wallHeightSource(shape);
+  if (source === "override") return { height_ft: numOrNull(shape.height_ft), source };
+  const c = numOrNull(cond?.height_ft);
+  return { height_ft: c != null && c > 0 ? c : 0, source };
+}
+
+/** The height, in feet, that a wall (surface_area) measurement is priced at. */
+export function wallHeightFt(shape, cond) {
+  return resolveWallHeight(shape, cond).height_ft;
+}
+
+/**
+ * The height a wall's STORED quantities were priced at -- what a report must
+ * quote beside the stored area.
+ *
+ * Normally that is `resolveWallHeight`: every edit that changes a wall's
+ * height re-prices it. A file can still carry an area priced at another
+ * height (an older build, or a condition height edited outside the engine);
+ * the area must not move on load, so the report quotes the height that area
+ * implies instead of a height it was not computed from. The tolerance covers
+ * the two-decimal rounding of both stored figures.
+ *
+ * @returns {{ height_ft: number, source: "override" | "condition", stale?: true }}
+ */
+export function measuredWallHeight(shape, cond) {
+  const r = resolveWallHeight(shape, cond);
+  const c = shape?.computed || {};
+  const area = numOrNull(c.area_sf);
+  const lf = numOrNull(c.perimeter_lf);
+  if (area == null || lf == null || lf <= 0) return r;
+  if (Math.abs(area - lf * r.height_ft) <= 0.01 * (1 + r.height_ft)) return r;
+  return { height_ft: +(area / lf).toFixed(2), source: r.source, stale: true };
+}
+
+/** True when a sheet scale can price a dimension. */
+const hasScale = (feetPerPx) => {
+  const u = Number(feetPerPx);
+  return feetPerPx != null && Number.isFinite(u) && u > 0;
+};
 
 /**
  * Price one shape against one sheet's scale.
@@ -55,10 +110,16 @@ export function wallHeightFt(shape, cond) {
  *             plan_lf?: number, vertical_lf?: number }}
  */
 export function priceShape(shape, dims, feetPerPx, cond) {
-  const pts = toPixels(shape.verts_norm, dims);
-  const u = Number(feetPerPx) || 0;
-
   if (shape.measure_role === "count") return { count: 1 };
+
+  // A sheet with no scale has not measured anything yet. Writing 0 here would
+  // be a fabricated measurement: it would read as "measured, and zero", and
+  // nothing would ever re-price it. Absent quantities are what the load-time
+  // heal and the first set-scale look for.
+  if (!hasScale(feetPerPx)) return {};
+
+  const pts = toPixels(shape.verts_norm, dims);
+  const u = Number(feetPerPx);
 
   if (shape.measure_role === "surface_area") {
     const h = wallHeightFt(shape, cond);
@@ -112,7 +173,8 @@ export function needsMetrics(shape) {
     case "deduct":
       return c.area_sf == null && n >= 3;
     case "surface_area":
-      return !c.area_sf && n >= 2;
+      // a wall stated at zero height measures 0 SF: a value, not a gap
+      return c.area_sf == null && n >= 2;
     case "linear":
       return c.perimeter_lf == null && n >= 2;
     default:
@@ -131,14 +193,22 @@ export function describeShape(shape, cond, fmt = {}) {
   const n2 = fmt.n2 || ((v) => (Number(v) || 0).toFixed(2));
   const area = n2(c.area_sf || 0);
   const lf = n2(c.perimeter_lf || 0);
+  // a dimensional shape with no stored quantity has not been measured (its
+  // sheet has no scale yet); quoting "0.00 SF" would present a gap as a value
+  if (shape.measure_role !== "count" && c.area_sf == null && c.perimeter_lf == null) {
+    return `${tag} - not measured (sheet has no scale)`;
+  }
   switch (shape.measure_role) {
     case "count":
       return `${tag} - ${c.count || 1} EA`;
     case "deduct":
       return `${tag} - -${area} SF deduct`;
     case "surface_area": {
-      const h = (numOrNull(shape.height_ft) ?? Number(cond?.height_ft)) || 0;
-      return `${tag} - ${area} SF wall (${lf} LF x ${n2(h)} ft)`;
+      // quote the height the stored area was computed at, and say when it is
+      // the wall's own rather than its condition's
+      const { height_ft: h, source } = measuredWallHeight(shape, cond);
+      const own = source === "override" ? " - own height" : "";
+      return `${tag} - ${area} SF wall (${lf} LF x ${n2(h)} ft)${own}`;
     }
     case "linear":
       return `${tag} - ${lf} LF${Number(c.area_sf) > 0 ? ` - ${area} SF border` : ""}`;

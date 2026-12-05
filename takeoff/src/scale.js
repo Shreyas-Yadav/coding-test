@@ -148,7 +148,10 @@ export function scaleFromRatio(r) {
   if (!Number.isFinite(n) || n <= 0) return null;
   // one paper inch is n real inches, i.e. n/12 real feet, over the number of
   // pixels a paper inch occupies
-  const feet_per_px = n / 12 / PT_PER_IN;
+  // ...over the IMAGE pixels a paper inch occupies at the render baseline --
+  // the same frame the standard-scale table and the label reader use. (This
+  // divided by PDF points, so an imported 1:50 was twice the listed 1:50.)
+  const feet_per_px = n / 12 / PX_PER_IN;
   return { feet_per_px, label: `1:${n}`, source: "imported" };
 }
 

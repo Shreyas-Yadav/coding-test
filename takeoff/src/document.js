@@ -13,7 +13,7 @@
 import { TAKEOFF_SCHEMA } from "./constants.js";
 import { priceShape, needsMetrics } from "./pricing.js";
 import { repairConditionMultipliers } from "./multiplier.js";
-import { validateShape, validateCondition } from "./model.js";
+import { validateShape, validateCondition, isHeightSource } from "./model.js";
 
 /** The condition keys a saved document carries. */
 const CONDITION_KEYS = [
@@ -24,8 +24,8 @@ const CONDITION_KEYS = [
 /** The shape keys a saved document carries. */
 const SHAPE_KEYS = [
   "id", "sheet_id", "condition_id", "measure_role", "verts_norm",
-  "verts_norm_voids", "computed", "label", "height_ft", "rise_ft", "drop_ft",
-  "cuts_shape_id", "origin",
+  "verts_norm_voids", "computed", "label", "height_ft", "height_source",
+  "rise_ft", "drop_ft", "cuts_shape_id", "origin",
 ];
 
 const pick = (obj, keys) => {
@@ -95,6 +95,17 @@ export function parseTakeoffDocument(raw) {
   const shapes = [];
   for (const s of raw.shapes || []) {
     const kept = pick(s, SHAPE_KEYS);
+    // An unreadable height_source is one bad field, not a bad measurement:
+    // dropping the whole wall would take its quantities out of the report.
+    // Forget the field, which reads the wall the way an older build did (and
+    // leaves its stored numbers exactly as saved), and say so.
+    if (kept.height_source !== undefined && !isHeightSource(kept.height_source)) {
+      notes.push(
+        `Measurement ${kept.id}: unknown height_source ${JSON.stringify(kept.height_source)} - ` +
+        "read as a wall saved before per-wall heights. Check its height.",
+      );
+      delete kept.height_source;
+    }
     const errs = validateShape(kept);
     if (errs.length) {
       notes.push(`Dropped a measurement: ${errs.join("; ")}`);
