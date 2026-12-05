@@ -173,8 +173,15 @@ export function needsMetrics(shape) {
     case "deduct":
       return c.area_sf == null && n >= 3;
     case "surface_area":
-      // a wall stated at zero height measures 0 SF: a value, not a gap
-      return c.area_sf == null && n >= 2;
+      if (n < 2) return false;
+      if (c.area_sf == null) return true;
+      // A wall stated at zero height measures 0 SF: a value, not a gap, and
+      // re-pricing it would quietly substitute the condition's height. But a
+      // record with no `height_source` was written by an older build, which
+      // re-priced EVERY 0 SF wall on load -- its operator never saw that 0.
+      // Keep doing that for those records only, so they open showing the
+      // numbers they always showed.
+      return shape.height_source === undefined && Number(c.area_sf) === 0;
     case "linear":
       return c.perimeter_lf == null && n >= 2;
     default:

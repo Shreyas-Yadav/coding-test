@@ -1,0 +1,711 @@
+✖ rescaling a sheet through the agent leaves every quantity equal to its geometry at the new scale (4.005167ms)
+✖ halving the feet-per-pixel quarters a floor area (0.494792ms)
+✖ a run's vertical legs are real feet and do not scale with the drawing (0.2385ms)
+✖ rescaling there and back through the agent gives the original numbers exactly (0.67775ms)
+✖ deleting a cut-out after a rescale restores its parent at the CURRENT scale (0.490208ms)
+✖ the three ways into a scale agree: imported 1:50 is the 1:50 on the list (0.209291ms)
+✖ a stated height of zero is zero wall area, and the length still counts (1.519084ms)
+✔ a wall with no height of its own follows its condition's height live (0.251542ms)
+✖ changing the condition's height does not touch a wall that states its own (0.217625ms)
+✔ clearing a wall's height puts it back on its condition, live (0.129041ms)
+✖ clearing a zero-height wall is not the same as leaving it at zero (0.137958ms)
+✖ 'no height of its own' and 'a height of zero' stay different after save and reopen (0.743333ms)
+✖ a saved zero-height wall is not re-priced when the project is opened (0.188083ms)
+✔ save then load gives the same numbers for every wall state (1.19075ms)
+✔ an older project loads with exactly the numbers it was saved with (10.485333ms)
+✔ an older wall that carried its own positive height keeps it when the condition changes (0.494417ms)
+✔ an older wall carrying height 0 was priced at its condition, and still follows it (0.229958ms)
+✖ an older file whose stored wall area disagrees with its condition loads unchanged and reports consistently (0.475ms)
+✔ an older wall stored at 0 SF loads at the number the older build showed for it (0.284584ms)
+✖ an unknown height_source on load does not drop the wall or move its numbers (0.218041ms)
+✖ a stated height, including zero, travels with a duplicate (0.380792ms)
+✔ a duplicated wall stays in its state: an override does not follow the condition, a follower does (0.119167ms)
+✖ pasting onto a sheet at another scale re-measures the length but keeps the stated height (0.15925ms)
+✖ a duplicate near the sheet edge keeps its length (0.146375ms)
+✖ moving a wall to another condition keeps a stated height and re-points a following one (0.1515ms)
+✖ recalibrating re-measures the length and leaves a stated height alone (0.24425ms)
+✖ the readout quotes the height the area was computed at (0.317375ms)
+✖ the line-by-line breakdown quotes the measured height and where it came from (0.260291ms)
+✖ the CSV wall schedule quotes the measured height and appends where it came from (0.343958ms)
+✖ the CSV wall schedule converts the measured height for a metric project (0.13525ms)
+✖ the agent's measurement list quotes the measured height and its source (0.190666ms)
+✖ the agent can set a wall's height to zero (0.150542ms)
+✔ the agent's wall height is in the project's display units (0.082542ms)
+✖ the agent's height tools refuse what is not a wall height, with a UserError (0.373083ms)
+✖ the agent can commit a wall with a stated height of zero (0.16875ms)
+✖ a measurement on a sheet with no scale has no quantity yet, and is priced once the scale exists (0.110041ms)
+✖ the readout does not quote 0 SF for a measurement that has no quantity yet (0.118667ms)
+✔ a clipboard entry that states a height without a source is read like an older record (0.082667ms)
+✖ JSON text keeps the wall state (0.1575ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 10
+ℹ fail 29
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.270458
+
+✖ failing tests:
+
+test at test/scale-change.test.js:27:1
+✖ rescaling a sheet through the agent leaves every quantity equal to its geometry at the new scale (4.005167ms)
+  AssertionError [ERR_ASSERTION]: shp-floor-a
+  + actual - expected
+  
+    {
+  +   area_sf: 628.32,
+  -   area_sf: 314.16,
+      perimeter_lf: 71.6
+    }
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/scale-change.test.js:31:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { area_sf: 628.32, perimeter_lf: 71.6 },
+    expected: { area_sf: 314.16, perimeter_lf: 71.6 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/scale-change.test.js:35:1
+✖ halving the feet-per-pixel quarters a floor area (0.494792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  628.32 !== 314.16
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/scale-change.test.js:39:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 628.32,
+    expected: 314.16,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/scale-change.test.js:42:1
+✖ a run's vertical legs are real feet and do not scale with the drawing (0.2385ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  40 !== 80
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/scale-change.test.js:49:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 40,
+    expected: 80,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/scale-change.test.js:54:1
+✖ rescaling there and back through the agent gives the original numbers exactly (0.67775ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+  +     area_sf: 1256.65,
+  +     perimeter_lf: 143.19
+  -     area_sf: 1256.64,
+  -     perimeter_lf: 143.2
+      },
+      {
+        area_sf: 576.86,
+  +     perimeter_lf: 133.91
+  -     perimeter_lf: 133.92
+      },
+      {
+  +     area_sf: 28.73,
+  +     perimeter_lf: 21.43
+  -     area_sf: 28.72,
+  -     perimeter_lf: 21.44
+      },
+      {
+        area_sf: 21.54,
+  +     perimeter_lf: 18.71
+  -     perimeter_lf: 18.72
+      },
+      {
+        area_sf: 367.2,
+  +     perimeter_lf: 40.81
+  -     perimeter_lf: 40.8
+      },
+      {
+  +     area_sf: 277.21,
+  +     perimeter_lf: 30.79
+  -     area_sf: 277.2,
+  -     perimeter_lf: 30.8
+      },
+      {
+        area_sf: 214.2,
+        perimeter_lf: 23.8
+      },
+      {
+  +     area_sf: 23.86,
+  +     perimeter_lf: 71.59
+  -     area_sf: 23.87,
+  -     perimeter_lf: 71.6
+      },
+      {
+        count: 1
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/scale-change.test.js:59:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { area_sf: 1256.65, perimeter_lf: 143.19 }, { area_sf: 576.86, perimeter_lf: 133.91 }, { area_sf: 28.73, perimeter_lf: 21.43 }, { area_sf: 21.54, perimeter_lf: 18.71 }, { area_sf: 367.2, perimeter_lf: 40.81 }, { area_sf: 277.21, perimeter_lf: 30.79 }, { area_sf: 214.2, perimeter_lf: 23.8 }, { perimeter_lf: 71.59, area_sf: 23.86 }, { count: 1 } ],
+    expected: [ { area_sf: 1256.64, perimeter_lf: 143.2 }, { area_sf: 576.86, perimeter_lf: 133.92 }, { area_sf: 28.72, perimeter_lf: 21.44 }, { area_sf: 21.54, perimeter_lf: 18.72 }, { area_sf: 367.2, perimeter_lf: 40.8 }, { area_sf: 277.2, perimeter_lf: 30.8 }, { area_sf: 214.2, perimeter_lf: 23.8 }, { perimeter_lf: 71.6, area_sf: 23.87 }, { count: 1 } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/scale-change.test.js:62:1
+✖ deleting a cut-out after a rescale restores its parent at the CURRENT scale (0.490208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   area_sf: 598.4,
+  +   perimeter_lf: 115.2
+  -   area_sf: 149.6,
+  -   perimeter_lf: 57.6
+    }
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/scale-change.test.js:69:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { area_sf: 598.4, perimeter_lf: 115.2 },
+    expected: { area_sf: 149.6, perimeter_lf: 57.6 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/scale-change.test.js:73:1
+✖ the three ways into a scale agree: imported 1:50 is the 1:50 on the list (0.209291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 0.05787037037037038
+  - 0.02893518518518519
+       ^
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/scale-change.test.js:75:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0.05787037037037038,
+    expected: 0.02893518518518519,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:48:1
+✖ a stated height of zero is zero wall area, and the length still counts (1.519084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  270 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:50:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 270,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:59:1
+✖ changing the condition's height does not touch a wall that states its own (0.217625ms)
+  AssertionError [ERR_ASSERTION]: a stated zero must not fall back
+  
+  360 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:64:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 360,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:74:1
+✖ clearing a zero-height wall is not the same as leaving it at zero (0.137958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  270 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:77:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 270,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:92:1
+✖ 'no height of its own' and 'a height of zero' stay different after save and reopen (0.743333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  270 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:97:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 270,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:105:1
+✖ a saved zero-height wall is not re-priced when the project is opened (0.188083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  270 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:109:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 270,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:168:1
+✖ an older file whose stored wall area disagrees with its condition loads unchanged and reports consistently (0.475ms)
+  AssertionError [ERR_ASSERTION]: list height x length = area: 408 vs 367.2
+      at close (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:42:37)
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:174:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:189:1
+✖ an unknown height_source on load does not drop the wall or move its numbers (0.218041ms)
+  AssertionError [ERR_ASSERTION]: and the operator is told
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:195:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:202:1
+✖ a stated height, including zero, travels with a duplicate (0.380792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  270 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:206:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 270,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:217:1
+✖ pasting onto a sheet at another scale re-measures the length but keeps the stated height (0.15925ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  540 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:224:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 540,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:227:1
+✖ a duplicate near the sheet edge keeps its length (0.146375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  46.9 !== 49
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:230:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 46.9,
+    expected: 49,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:233:1
+✖ moving a wall to another condition keeps a stated height and re-points a following one (0.1515ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  420 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:236:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 420,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:240:1
+✖ recalibrating re-measures the length and leaves a stated height alone (0.24425ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  540 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:247:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 540,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:262:1
+✖ the readout quotes the height the area was computed at (0.317375ms)
+  AssertionError [ERR_ASSERTION]: cleared
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:264:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'P-2 - 270.00 SF wall (30.00 LF x 0.00 ft)',
+    expected: /x 9.00 ft/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:268:1
+✖ the line-by-line breakdown quotes the measured height and where it came from (0.260291ms)
+  AssertionError [ERR_ASSERTION]: follows
+  + actual - expected
+  
+  + undefined
+  - 'condition'
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:272:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'condition',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:277:1
+✖ the CSV wall schedule quotes the measured height and appends where it came from (0.343958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'Height Source'
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:282:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'Height Source',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:291:1
+✖ the CSV wall schedule converts the measured height for a metric project (0.13525ms)
+  AssertionError [ERR_ASSERTION]: 4 ft in metres: 2.74 vs 1.2192
+      at close (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:42:37)
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:293:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:296:1
+✖ the agent's measurement list quotes the measured height and its source (0.190666ms)
+  AssertionError [ERR_ASSERTION]: follows
+  + actual - expected
+  
+  + undefined
+  - 'condition'
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:300:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'condition',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:308:1
+✖ the agent can set a wall's height to zero (0.150542ms)
+  Error: Provide a wall height.
+      at Session.set_measurement_height (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/src/api.js:125:24)
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:310:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at test/wall-height.test.js:322:1
+✖ the agent's height tools refuse what is not a wall height, with a UserError (0.373083ms)
+  AssertionError [ERR_ASSERTION]: -1
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:327:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: A wall height must be a finite, non-negative number of feet.
+        at setWallHeight (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/src/editing.js:91:11)
+        at Session.set_measurement_height (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/src/api.js:127:18)
+        at file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:327:27
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:327:12)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1306:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+        at Test.postRun (node:internal/test_runner/test:1447:19),
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:335:1
+✖ the agent can commit a wall with a stated height of zero (0.16875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  270 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:341:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 270,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:351:1
+✖ a measurement on a sheet with no scale has no quantity yet, and is priced once the scale exists (0.110041ms)
+  AssertionError [ERR_ASSERTION]: not a fabricated 0
+  
+  0 !== undefined
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:358:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:368:1
+✖ the readout does not quote 0 SF for a measurement that has no quantity yet (0.118667ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /0\.00 SF/. Input:
+  
+  'P-2 - 0.00 SF'
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:370:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'P-2 - 0.00 SF',
+    expected: /0\.00 SF/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at test/wall-height.test.js:381:1
+✖ JSON text keeps the wall state (0.1575ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'override'
+  
+      at TestContext.<anonymous> (file:///Users/shreyasyadav/personal-tools/coding-test-baseline/takeoff/test/wall-height.test.js:384:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'override',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

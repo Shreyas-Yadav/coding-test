@@ -1,6 +1,6 @@
-import * as E from "/Users/shreyasyadav/personal-tools/coding-test/takeoff/src/index.js";
+import * as E from "../takeoff/src/index.js";
 import { readFileSync } from "node:fs";
-const demo = () => JSON.parse(readFileSync("/Users/shreyasyadav/personal-tools/coding-test/takeoff/fixtures/demo-project.json","utf8"));
+const demo = () => JSON.parse(readFileSync(new URL("../takeoff/fixtures/demo-project.json", import.meta.url),"utf8"));
 const log = (k, v) => console.log(k.padEnd(58), JSON.stringify(v));
 
 // 11. a correctly-saved zero wall (area 0) gets "healed" on load

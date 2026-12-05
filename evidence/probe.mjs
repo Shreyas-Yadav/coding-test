@@ -1,6 +1,6 @@
-import * as E from "/Users/shreyasyadav/personal-tools/coding-test/takeoff/src/index.js";
+import * as E from "../takeoff/src/index.js";
 import { readFileSync } from "node:fs";
-const demo = () => JSON.parse(readFileSync("/Users/shreyasyadav/personal-tools/coding-test/takeoff/fixtures/demo-project.json","utf8"));
+const demo = () => JSON.parse(readFileSync(new URL("../takeoff/fixtures/demo-project.json", import.meta.url),"utf8"));
 const sheet = { sheet_id: "A", dims: { w: 1000, h: 1000 }, feet_per_px: 0.1 };
 const cond = { id: "cw", finish_tag: "P-2", height_ft: 9 };
 const wall = { id: "w", sheet_id: "A", condition_id: "cw", measure_role: "surface_area", verts_norm: [[0,0],[0.3,0]] };

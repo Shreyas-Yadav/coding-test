@@ -176,6 +176,16 @@ test("an older file whose stored wall area disagrees with its condition loads un
   close(Number(m[1]) * Number(m[2]), w.computed.area_sf, "describe height x length = area");
 });
 
+test("an older wall stored at 0 SF loads at the number the older build showed for it", () => {
+  // The older build re-priced every 0 SF wall on load, so an operator never
+  // saw that 0: they saw the wall at its condition's height. A record from
+  // that build must open showing the same.
+  for (const computed of [{ area_sf: 0, perimeter_lf: 40.8 }, { area_sf: 0, perimeter_lf: 0 }]) {
+    const { session } = Session.load(legacyDoc({ computed }));
+    assert.equal(session.shape("shp-wall-a").computed.area_sf, 367.2, JSON.stringify(computed));
+  }
+});
+
 test("an unknown height_source on load does not drop the wall or move its numbers", () => {
   const raw = legacyDoc({ height_source: "Override" });
   const { doc, notes } = parseTakeoffDocument(raw);
