@@ -14,9 +14,21 @@ A `PreviewSession` holds a transformation over a set of objects. While the
 session is open the document shows the transformed state; `commit` makes it
 permanent as a single undoable step and `cancel` puts everything back.
 
-STATUS: partially implemented. The session shows and commits a single
-transformation over a plain list of objects. See TASK_SPECIFICATION.md for
-the behaviour that is still owed.
+How it keeps those promises:
+
+* The session opens ONE document transaction when it starts, so the
+  transaction's snapshot is the document exactly as it was before the session.
+* A new transform is always applied to the ORIGINAL placements, never to what
+  is currently shown, so a new transform replaces the last one.
+* `commit` writes nothing: the document already shows the transform, so
+  closing the transaction makes exactly that permanent as one undo step, and
+  undoing it restores the pre-session snapshot.
+* `cancel` aborts the transaction, which restores every property of every
+  object (placements and derived state such as an Array's Count) exactly. The
+  snapshot holds each object's Proxy by reference, so the change notes the
+  proxies keep (`props_changed`) are not rolled back with it; `cancel` drops
+  them for the previewed objects and everything downstream, so a later
+  recompute cannot mistake the cancelled preview for a pending change.
 """
 
 import FreeCAD as App
@@ -41,6 +53,7 @@ class PreviewSession:
         self.document = self.objects[0].Document
         self.transform = App.Placement()
         self._originals = {obj.Name: App.Placement(obj.Placement) for obj in self.objects}
+        self.document.openTransaction(self.label)
         self._active = True
 
     # -- state -------------------------------------------------------------
@@ -62,7 +75,7 @@ class PreviewSession:
         self._check_active()
         self.transform = App.Placement(placement)
         for obj in self.objects:
-            obj.Placement = self.transform * obj.Placement
+            obj.Placement = self.transform * self._originals[obj.Name]
         self.document.recompute()
         return self
 
@@ -78,25 +91,24 @@ class PreviewSession:
 
     # -- ending the session ------------------------------------------------
     def commit(self):
-        """Write the previewed transformation into the document."""
+        """Make what the preview is showing permanent, as one undoable step."""
         self._check_active()
-        self.document.openTransaction(self.label)
-        for obj in self.objects:
-            # the preview is already showing the transformation; writing it
-            # through the same composition makes it permanent
-            obj.Placement = self.transform * obj.Placement
-        self.document.recompute()
+        # Nothing is written here: the document already shows the transform,
+        # and writing it again would apply it twice.
         self.document.commitTransaction()
         self._active = False
         gui_utils.select(self.objects)
         return self.objects
 
     def cancel(self):
-        """Put every object back the way it was when the session opened."""
+        """Put the document back exactly as it was when the session opened."""
         if not self._active:
             return self.objects
-        for obj in self.objects:
-            obj.Placement = self.original_placement(obj)
+        self.document.abortTransaction()
+        for obj in self.objects + utils.dependents_of(self.objects):
+            proxy = getattr(obj, "Proxy", None)
+            if proxy is not None and hasattr(proxy, "props_changed_clear"):
+                proxy.props_changed_clear()
         self._active = False
         return self.objects
 

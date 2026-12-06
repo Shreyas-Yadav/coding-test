@@ -12,6 +12,7 @@ import FreeCAD as App
 
 from draftfunctions.preview import PreviewSession, begin_preview
 from draftmake.make_wire import make_rectangle
+from draftmake.make_array import make_ortho_array
 from draftutils import gui_utils
 
 
@@ -89,6 +90,106 @@ class TestPreviewSession(unittest.TestCase):
     def test_a_session_over_one_object_is_accepted_without_a_list(self):
         s = begin_preview(self.a)
         self.assertEqual(s.objects, [self.a])
+
+
+V = App.Vector
+Z = App.Vector(0, 0, 1)
+
+
+def snapshot(doc, arr):
+    """Every placement in the document plus the array's derived state."""
+    return {
+        "placements": {o.Name: App.Placement(o.Placement) for o in doc.Objects},
+        "count": arr.Count,
+        "list": [App.Placement(p) for p in arr.PlacementList],
+        "children": len(arr.Shape.Children),
+    }
+
+
+class TestPreviewContracts(unittest.TestCase):
+    """What the brief says a preview session owes, stated as rules.
+
+    The fixture is deliberately NOT at the origin and NOT unrotated: frames
+    only disagree away from the identity placement.
+    """
+
+    def setUp(self):
+        self.doc = App.newDocument("test")
+        App.ActiveDocument = self.doc
+        self.a = make_rectangle(10, 5, doc=self.doc)
+        self.a.Placement = App.Placement(V(30, 20, 0), App.Rotation(Z, 30))
+        self.arr = make_ortho_array(self.a, v_x=V(20, 0, 0), v_y=V(0, 20, 0),
+                                    n_x=3, n_y=1, n_z=1, doc=self.doc)
+        self.doc.recompute()
+        self.before = snapshot(self.doc, self.arr)
+
+    def assertSameAsBefore(self, tol=0.0):
+        now = snapshot(self.doc, self.arr)
+        for name, pla in self.before["placements"].items():
+            self.assertTrue(now["placements"][name].isSame(pla, tol),
+                            f"{name}: {now['placements'][name]} != {pla}")
+        self.assertEqual(now["count"], self.before["count"])
+        self.assertEqual(now["children"], self.before["children"])
+        self.assertEqual(len(now["list"]), len(self.before["list"]))
+        for got, want in zip(now["list"], self.before["list"]):
+            self.assertTrue(got.isSame(want, tol), f"{got} != {want}")
+
+    def test_a_new_transform_replaces_the_last_one(self):
+        s = begin_preview([self.a])
+        s.move(V(5, 0, 0))
+        s.move(V(3, 0, 0))
+        self.assertTrue(self.a.Placement.Base.isEqual(V(33, 20, 0), 1e-9))
+        s.cancel()
+
+    def test_what_is_committed_is_exactly_what_was_shown(self):
+        s = begin_preview([self.a])
+        s.rotate(37, V(-40, 15, 0), Z)
+        shown = s.placements()
+        s.commit()
+        for name, pla in s.placements().items():
+            self.assertTrue(pla.isSame(shown[name], 0.0), f"{pla} != {shown[name]}")
+
+    def test_cancel_restores_placements_and_derived_state_exactly(self):
+        s = begin_preview([self.a])
+        s.rotate(37, V(-40, 15, 0), Z)
+        s.cancel()
+        self.assertSameAsBefore()
+
+    def test_a_cancelled_session_leaves_nothing_on_the_undo_stack(self):
+        n = len(self.doc.UndoNames)
+        s = begin_preview([self.a])
+        s.move(V(5, 0, 0))
+        s.cancel()
+        self.assertEqual(len(self.doc.UndoNames), n)
+
+    def test_a_committed_session_is_one_undo_step_back_to_before_it_opened(self):
+        n = len(self.doc.UndoNames)
+        s = begin_preview([self.a])
+        s.move(V(5, 0, 0))
+        s.move(V(3, 0, 0))
+        s.commit()
+        self.assertEqual(len(self.doc.UndoNames), n + 1)
+        self.assertTrue(self.doc.undo())
+        self.assertSameAsBefore()
+
+    def test_a_zero_move_commits_as_one_step_that_changes_nothing(self):
+        n = len(self.doc.UndoNames)
+        begin_preview([self.a]).move(V(0, 0, 0)).commit()
+        self.assertEqual(len(self.doc.UndoNames), n + 1)
+        self.assertSameAsBefore(1e-12)
+
+    def test_a_zero_rotation_commits_as_one_step_that_changes_nothing(self):
+        n = len(self.doc.UndoNames)
+        begin_preview([self.a]).rotate(0, V(50, 50, 0), Z).commit()
+        self.assertEqual(len(self.doc.UndoNames), n + 1)
+        self.assertSameAsBefore(1e-12)
+
+    def test_committing_with_no_transform_set_is_still_one_undo_step(self):
+        n = len(self.doc.UndoNames)
+        begin_preview([self.a]).commit()
+        self.assertEqual(len(self.doc.UndoNames), n + 1)
+        self.assertTrue(self.doc.undo())
+        self.assertSameAsBefore()
 
 
 if __name__ == "__main__":
