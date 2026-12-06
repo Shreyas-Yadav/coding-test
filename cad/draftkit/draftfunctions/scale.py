@@ -58,15 +58,24 @@ def scale(objects, scale_factor=App.Vector(1, 1, 1), center=App.Vector(0, 0, 0),
         base = getattr(obj, "Base", None)
         if utils.get_type(obj) in utils.ARRAY_TYPES and base in objs:
             pairs.setdefault(base.Name, []).append(obj)
-    uniform = scale_factor.x == scale_factor.y == scale_factor.z
+    in_plane = {}
     for arrays in pairs.values():
         first = arrays[0].Placement
         if any(not a.Placement.isSame(first, 1e-9) for a in arrays[1:]):
             raise ValueError("scale: one Base under arrays with different placements "
                              "can only be scaled once, so it cannot be right for all of them")
-        if not uniform and any(getattr(a, "ArrayType", "ortho") != "ortho" for a in arrays):
-            raise ValueError("scale: a polar or circular array cannot be stretched "
-                             "unevenly; its copies would have to leave their circle")
+        for a in arrays:
+            if getattr(a, "ArrayType", "ortho") == "ortho":
+                continue
+            # Copies on a circle stay on a circle only if the factor is the
+            # same in every direction across the circle's plane, e.g. (2,2,1)
+            # for an array round Z; along the axis it may differ.
+            even = _even_across(a.Placement.Rotation.multVec(_array_axis(a)), scale_factor)
+            if even is None:
+                raise ValueError("scale: a polar or circular array cannot be stretched "
+                                 "unevenly across its plane; its copies would have to "
+                                 "leave their circle")
+            in_plane[a.Name] = even
     view = {name: App.Placement(arrays[0].Placement) for name, arrays in pairs.items()}
     paired_arrays = {a.Name for arrays in pairs.values() for a in arrays}
 
@@ -92,15 +101,19 @@ def scale(objects, scale_factor=App.Vector(1, 1, 1), center=App.Vector(0, 0, 0),
         seen_through = view.get(obj.Name, App.Placement())
 
         if obj.Name in paired_arrays:
-            _scale_array_spacing(newobj, scale_factor, scaled)
-        elif utils.get_type(newobj) == "Wire" and uniform:
-            # An even scale moves the wire's anchor (its placement) and scales
-            # its points about that anchor: the same shape in the same place,
-            # but anything built from the anchor -- a circular array's rings --
-            # now sees where the wire really went.
+            _scale_array_spacing(newobj, scale_factor, scaled, in_plane.get(obj.Name))
+        elif utils.get_type(newobj) == "Wire" and obj.Name in view:
+            # A Base scaled with its array: move its anchor (its placement) to
+            # where the scale sends it and scale its points about that anchor.
+            # Same shape, same place as rewriting the points alone, but what
+            # the array builds from the anchor -- a circular array's rings --
+            # now follows the base. Exact for any factor:
+            #   point' = R^-1 . D . (R . point), anchor' = S(anchor).
             pla = newobj.Placement
             frame = seen_through.multiply(pla)
-            newobj.Points = [App.Vector(p).multiply(scale_factor.x) for p in newobj.Points]
+            rot = frame.Rotation
+            newobj.Points = [rot.inverted().multVec(_stretch(rot.multVec(App.Vector(p)), scale_factor))
+                             for p in newobj.Points]
             pla.Base = seen_through.inverse().multVec(scaled(frame.Base))
             newobj.Placement = pla
         elif utils.get_type(newobj) == "Wire":
@@ -132,14 +145,40 @@ def scale(objects, scale_factor=App.Vector(1, 1, 1), center=App.Vector(0, 0, 0),
     return newobjs[0] if len(newobjs) == 1 else newobjs
 
 
-def _scale_array_spacing(arr, scale_factor, scaled):
+def _stretch(v, factor):
+    return App.Vector(v.x * factor.x, v.y * factor.y, v.z * factor.z)
+
+
+def _array_axis(arr):
+    """A polar or circular array's axis in its own frame (as execute() reads it)."""
+    ref = getattr(arr, "AxisReference", None)
+    if ref is not None and hasattr(ref, "Placement"):
+        return ref.Placement.Rotation.multVec(App.Vector(0, 0, 1))
+    return App.Vector(arr.Axis)
+
+
+def _even_across(axis, factor, tol=1e-12):
+    """The factor across the plane perpendicular to `axis` if it is the same
+    in every direction of that plane, else None."""
+    a = App.Vector(axis).normalize()
+    helper = App.Vector(1, 0, 0) if abs(a.x) < 0.9 else App.Vector(0, 1, 0)
+    u = a.cross(helper).normalize()
+    v = a.cross(u).normalize()
+    du, dv = _stretch(u, factor), _stretch(v, factor)
+    s = du.dot(u)
+    if du.isEqual(App.Vector(u).multiply(s), tol) and dv.isEqual(App.Vector(v).multiply(s), tol):
+        return s
+    return None
+
+
+def _scale_array_spacing(arr, scale_factor, scaled, across=None):
     """Scale an array's spacing parameters as the scale is seen globally.
 
     Intervals and the centre are in the array's own frame (its placement is
     applied on top of the derived elements), so each is taken out to the
     global frame, scaled there, and brought back. Radial and tangential
-    distances only occur for uniform factors (an uneven stretch of a circular
-    array is refused before this is reached).
+    distances scale by `across`, the factor across the array's plane (an
+    uneven stretch across that plane is refused before this is reached).
     """
     pla = arr.Placement
     rot = pla.Rotation
@@ -163,5 +202,5 @@ def _scale_array_spacing(arr, scale_factor, scaled):
         if kind == "polar":
             arr.IntervalAxis = vector(arr.IntervalAxis)
         else:
-            arr.RadialDistance = float(arr.RadialDistance) * scale_factor.x
-            arr.TangentialDistance = float(arr.TangentialDistance) * scale_factor.x
+            arr.RadialDistance = float(arr.RadialDistance) * across
+            arr.TangentialDistance = float(arr.TangentialDistance) * across

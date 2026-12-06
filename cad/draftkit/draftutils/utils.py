@@ -110,7 +110,21 @@ def filter_objects(objects, copy=False, scale=False):
             drop.add(id(obj))
         else:
             drop.update(id(a) for a in selected)
-    return [o for o in out if id(o) not in drop]
+    kept = [o for o in out if id(o) not in drop]
+
+    # Anything built (through Base links) on something that still moves
+    # follows it, so it must not move itself as well: an array of an array
+    # whose shared base has to move is carried by that base.
+    def moves_with_upstream(obj):
+        base, seen = getattr(obj, "Base", None), set()
+        while base is not None and id(base) not in seen:
+            if base in kept:
+                return True
+            seen.add(id(base))
+            base = getattr(base, "Base", None)
+        return False
+
+    return [o for o in kept if not moves_with_upstream(o)]
 
 
 def is_modification_allowed(obj):

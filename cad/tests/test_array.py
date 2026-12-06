@@ -279,6 +279,20 @@ class TestArrayFollowsItsInputs(unittest.TestCase):
         self.assertEqual(self.world_x(), [10, 30, 50])
         self.assertTrue(world(other)[0].Base.isEqual(App.Vector(10, 0, 0), 1e-9))
 
+    def test_an_array_of_an_array_moves_once_when_their_shared_base_must_move(self):
+        # a2 is built on a1, a1 on the box, and an unselected a3 also uses the
+        # box: the box has to move, a1 follows it, and a2 follows a1 -- so a2
+        # must not ALSO move itself.
+        a2 = make_ortho_array(self.arr, v_x=App.Vector(0, 100, 0), v_y=App.Vector(0, 20, 0),
+                              n_x=2, n_y=1, n_z=1, doc=self.doc)
+        a3 = make_ortho_array(self.box, n_x=2, n_y=1, n_z=1, doc=self.doc)
+        self.doc.recompute()
+        before = sorted(round(p.x, 6) for p in a2.Shape.Points)
+        move([self.box, self.arr, a2], App.Vector(10, 0, 0))
+        self.doc.recompute()
+        after = sorted(round(p.x, 6) for p in a2.Shape.Points)
+        self.assertEqual(after, [x + 10 for x in before])
+
 
 class TestZeroElementArrays(unittest.TestCase):
     """A computed zero is an answer: an array that derives no elements says so,

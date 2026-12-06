@@ -126,6 +126,13 @@ class TestModifiers(unittest.TestCase):
         self.doc.recompute()
         self.assertAlmostEqual(self.rect.Area, 200, places=6)
 
+    def test_scaling_a_lone_wire_rewrites_its_points_and_leaves_its_placement(self):
+        self.rect.Placement = App.Placement(App.Vector(5, 0, 0), App.Rotation())
+        self.doc.recompute()
+        scale(self.rect, App.Vector(2, 2, 2), App.Vector(100, 0, 0))
+        self.assertTrue(self.rect.Placement.Base.isEqual(App.Vector(5, 0, 0), 1e-9))
+        self.assertTrue(self.rect.Points[0].isEqual(App.Vector(-95, 0, 0), 1e-9))
+
     def test_scale_copy_leaves_the_original_alone(self):
         copy = scale(self.rect, App.Vector(2, 2, 1), App.Vector(0, 0, 0), copy=True)
         self.doc.recompute()
@@ -261,6 +268,26 @@ class TestScalingAnArrayWithItsBase(unittest.TestCase):
         scale([arr, self.box], App.Vector(2, 2, 2), self.C)
         self.doc.recompute()
         self.assertScaledArrangement(arr, before, App.Vector(2, 2, 2), self.C)
+
+    def test_a_flat_drawing_factor_scales_a_circular_array_with_its_base(self):
+        # (2, 2, 1) is even across the plane the rings lie in, so it is a
+        # valid scale of a circular array round the Z axis, not an uneven one.
+        arr = make_circular_array(self.box, r_distance=40, tan_distance=30, number=3,
+                                  center=App.Vector(30, 20, 0), doc=self.doc)
+        self.doc.recompute()
+        before = arr.Shape.Points
+        scale([arr, self.box], App.Vector(2, 2, 1), self.C)
+        self.doc.recompute()
+        self.assertScaledArrangement(arr, before, App.Vector(2, 2, 1), self.C)
+
+    def test_a_flat_drawing_factor_scales_a_polar_array_with_its_base(self):
+        arr = make_polar_array(self.box, number=5, angle=360, center=App.Vector(-10, 5, 0),
+                               interval_axis=App.Vector(0, 0, 3), doc=self.doc)
+        self.doc.recompute()
+        before = arr.Shape.Points
+        scale([arr, self.box], App.Vector(3, 3, 0.5), self.C)
+        self.doc.recompute()
+        self.assertScaledArrangement(arr, before, App.Vector(3, 3, 0.5), self.C)
 
     def test_an_uneven_stretch_of_a_polar_array_is_refused_and_changes_nothing(self):
         # copies on a circle cannot become copies on an ellipse
