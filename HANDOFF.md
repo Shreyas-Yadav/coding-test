@@ -16,7 +16,11 @@ the Array rebuild correctly and stops co-selected objects moving twice.
 array's centre. `1dda37c` fixes Scale. `821efbe` adds the evidence and this write-up,
 `70cb85a` fixes the two problems a final review of the branch found.
 `60f700c` makes the preview refuse inputs it would otherwise have to guess, and
-the last commit adds guard tests for every array type.
+`cb10067` adds guard tests for every array type. A second code review of the
+branch then found ten more problems, fixed in `ce74815` (circular rings),
+`e56b393` (a base shared between arrays), `d3c4867` (scaling an array with
+its base) and `a958370` (the preview's transaction edge cases). The last
+commit refreshes the evidence and this write-up.
 
 ## Summary
 
@@ -43,7 +47,7 @@ found the preview session half built. Dragging back and forth piled the moves
 on top of each other. Accepting applied the move a second time. Undo didn't go
 back far enough, and Cancel left arrays showing stale copies. Underneath that
 were older bugs in the arrays themselves, which reported wrong counts and
-wrong positions without crashing. B's suite went from 75 tests to 117, and all
+wrong positions without crashing. B's suite went from 75 tests to 131, and all
 of them pass.
 
 ## Findings
@@ -186,6 +190,24 @@ well. My test had used the origin as the centre, where the extra shift happens
 to be exactly zero (B13). And the document has only one transaction slot. So
 if other code used a transaction while a preview was open, or a second preview
 was opened on the same document, Cancel quietly restored nothing (B14).
+
+**Bugs a second review found.** I ran a second code review over the finished
+branch, and it found ten more problems, most of them in my own fixes.
+`evidence/cad/review-findings-before-after.txt` shows each one on the
+reviewed code and on the fixed code. The worst was in my circular-centre fix:
+with the base away from the Center, a ring could land on the Center itself
+and stack 25 copies on one point. The rings were still measured out from the
+base instead of from the Center (B15). My "move once" rule dropped a selected
+base even when another, unselected array also used it, so neither moved
+(B16). Scaling an array with its base had four problems. An uneven stretch of
+a turned array went along the wrong axes (B17). The copies grew but kept
+their old spacing, so they overlapped (B18). One base under two differently
+placed arrays couldn't be right for both (B19). And a scaled copy still
+pointed at the original base (B20). In the preview, a commit after other
+code had committed a transaction left no undo step of its own (B21). Cancel's
+safety net could erase a move that other code had committed (B22). And a
+replaced session failed later with no explanation (B23). Separately, a
+circular array with copy spacing 0 crashed dividing by zero (B24).
 
 ## Root causes
 

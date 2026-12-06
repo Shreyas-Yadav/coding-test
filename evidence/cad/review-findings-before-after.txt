@@ -1,0 +1,23 @@
+===== BEFORE (cb10067, the reviewed state)
+ 1. scale turned array + base unevenly: far end of the turned copy at (0.0, 20.0, 0.0) (stretch along X only: want (0,10,0))
+ 2. circular, base away from Center: Count=38, copies stacked at the origin: 25 (want 0)
+ 3. commit after other code committed: undo names ['other'], after one undo box at (5.0, 0.0, 0.0) (want ['other','Preview'], (0,0,0))
+ 4. cancel after other code moved it: after cancel box at (0.0, 0.0, 0.0) (other code's committed move kept: want (5,10,0))
+ 5. move base shared with unselected array: base at (0.0, 0.0, 0.0), unselected a2 starts at (0.0, 0.0, 0.0), a1 starts at (10.0, 0.0, 0.0) (want all (10,0,0))
+ 6. scale base under two placed arrays: went ahead: a2 first copy x-range -50.0.. (cannot be right for both arrays)
+ 7. scale array + base: spacing: 80-wide copies at x=[0.0, 50.0] (want 100 apart, no overlap)
+ 8. scale copy of array + base: copied array's Base is the ORIGINAL base
+ 9. circular, tangential distance 0: ZeroDivisionError: float division by zero
+10. using a replaced session: RuntimeError: This preview session has already ended.
+
+===== AFTER (cad-preview-fixes)
+ 1. scale turned array + base unevenly: far end of the turned copy at (0.0, 10.0, 0.0) (stretch along X only: want (0,10,0))
+ 2. circular, base away from Center: Count=38, copies stacked at the origin: 0 (want 0)
+ 3. commit after other code committed: undo names ['other', 'Preview'], after one undo box at (0.0, 0.0, 0.0) (want ['other','Preview'], (0,0,0))
+ 4. cancel after other code moved it: after cancel box at (5.0, 10.0, 0.0) (other code's committed move kept: want (5,10,0))
+ 5. move base shared with unselected array: base at (10.0, 0.0, 0.0), unselected a2 starts at (10.0, 0.0, 0.0), a1 starts at (10.0, 0.0, 0.0) (want all (10,0,0))
+ 6. scale base under two placed arrays: ValueError: scale: one Base under arrays with different placements can only be scaled once, so it cannot be right for all of them
+ 7. scale array + base: spacing: 80-wide copies at x=[0.0, 100.0] (want 100 apart, no overlap)
+ 8. scale copy of array + base: copied array's Base is the copied base
+ 9. circular, tangential distance 0: Count=1
+10. using a replaced session: RuntimeError: This preview session has already ended. It was cancelled because another preview session was opened on the same document.

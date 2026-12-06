@@ -1,10 +1,14 @@
+test_a_base_shared_with_an_unselected_array_is_still_moved (tests.test_array.TestArrayFollowsItsInputs.test_a_base_shared_with_an_unselected_array_is_still_moved) ... ok
+test_a_base_whose_every_array_is_selected_is_left_to_them (tests.test_array.TestArrayFollowsItsInputs.test_a_base_whose_every_array_is_selected_is_left_to_them) ... ok
 test_copying_base_and_array_keeps_both (tests.test_array.TestArrayFollowsItsInputs.test_copying_base_and_array_keeps_both) ... ok
 test_moving_base_and_array_together_moves_the_copies_once (tests.test_array.TestArrayFollowsItsInputs.test_moving_base_and_array_together_moves_the_copies_once) ... ok
 test_moving_the_base_alone_still_moves_the_copies (tests.test_array.TestArrayFollowsItsInputs.test_moving_the_base_alone_still_moves_the_copies) ... ok
 test_rotating_base_and_array_together_turns_the_copies_once (tests.test_array.TestArrayFollowsItsInputs.test_rotating_base_and_array_together_turns_the_copies_once) ... ok
 test_the_array_rebuilds_when_its_base_moved_in_the_same_recompute_as_itself (tests.test_array.TestArrayFollowsItsInputs.test_the_array_rebuilds_when_its_base_moved_in_the_same_recompute_as_itself) ... FAIL
 test_a_ring_too_tight_to_hold_a_copy_is_skipped (tests.test_array.TestCircularArray.test_a_ring_too_tight_to_hold_a_copy_is_skipped) ... ok
+test_a_zero_tangential_distance_adds_no_rings_instead_of_crashing (tests.test_array.TestCircularArray.test_a_zero_tangential_distance_adds_no_rings_instead_of_crashing) ... ERROR
 test_each_ring_sits_at_its_radius (tests.test_array.TestCircularArray.test_each_ring_sits_at_its_radius) ... ok
+test_every_ring_is_a_true_circle_round_center_wherever_the_base_is (tests.test_array.TestCircularArray.test_every_ring_is_a_true_circle_round_center_wherever_the_base_is) ... FAIL
 test_rings_are_centred_on_center_when_the_base_sits_there (tests.test_array.TestCircularArray.test_rings_are_centred_on_center_when_the_base_sits_there) ... FAIL
 test_symmetry_rounds_the_ring_population_down (tests.test_array.TestCircularArray.test_symmetry_rounds_the_ring_population_down) ... ok
 test_the_axis_is_read_in_global_coordinates_too (tests.test_array.TestCircularArray.test_the_axis_is_read_in_global_coordinates_too) ... FAIL
@@ -75,21 +79,31 @@ test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame (tests.
 test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once (tests.test_modification.TestModifiers.test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once) ... FAIL
 test_scaling_base_and_array_together_still_resizes_the_copies (tests.test_modification.TestModifiers.test_scaling_base_and_array_together_still_resizes_the_copies) ... FAIL
 test_uniform_scale_of_a_wire_scales_its_points (tests.test_modification.TestModifiers.test_uniform_scale_of_a_wire_scales_its_points) ... ok
+test_a_scaled_copy_of_an_array_and_its_base_uses_the_copied_base (tests.test_modification.TestScalingAnArrayWithItsBase.test_a_scaled_copy_of_an_array_and_its_base_uses_the_copied_base) ... FAIL
+test_an_uneven_stretch_of_a_polar_array_is_refused_and_changes_nothing (tests.test_modification.TestScalingAnArrayWithItsBase.test_an_uneven_stretch_of_a_polar_array_is_refused_and_changes_nothing) ... FAIL
+test_an_uneven_stretch_of_a_turned_ortho_array_follows_the_global_axes (tests.test_modification.TestScalingAnArrayWithItsBase.test_an_uneven_stretch_of_a_turned_ortho_array_follows_the_global_axes) ... FAIL
+test_one_base_under_two_differently_placed_arrays_is_refused (tests.test_modification.TestScalingAnArrayWithItsBase.test_one_base_under_two_differently_placed_arrays_is_refused) ... FAIL
+test_the_rings_of_a_circular_array_scale_with_its_copies (tests.test_modification.TestScalingAnArrayWithItsBase.test_the_rings_of_a_circular_array_scale_with_its_copies) ... FAIL
+test_the_spacing_of_a_polar_array_scales_with_its_copies (tests.test_modification.TestScalingAnArrayWithItsBase.test_the_spacing_of_a_polar_array_scales_with_its_copies) ... FAIL
 test_angle_is_signed_by_the_normal (tests.test_modification.TestVecUtils.test_angle_is_signed_by_the_normal) ... ok
 test_isNull_rounds_before_comparing (tests.test_modification.TestVecUtils.test_isNull_rounds_before_comparing) ... ok
 test_rotate (tests.test_modification.TestVecUtils.test_rotate) ... ok
 test_rotate_by_zero_returns_the_input (tests.test_modification.TestVecUtils.test_rotate_by_zero_returns_the_input) ... ok
 test_scaleTo_leaves_a_null_vector_alone (tests.test_modification.TestVecUtils.test_scaleTo_leaves_a_null_vector_alone) ... ok
 test_a_cancelled_session_leaves_nothing_on_the_undo_stack (tests.test_preview.TestPreviewContracts.test_a_cancelled_session_leaves_nothing_on_the_undo_stack) ... ok
+test_a_closed_document_does_not_keep_its_session_alive (tests.test_preview.TestPreviewContracts.test_a_closed_document_does_not_keep_its_session_alive) ... ERROR
 test_a_committed_session_is_one_undo_step_back_to_before_it_opened (tests.test_preview.TestPreviewContracts.test_a_committed_session_is_one_undo_step_back_to_before_it_opened) ... FAIL
 test_a_move_that_is_not_a_vector_is_refused_not_guessed (tests.test_preview.TestPreviewContracts.test_a_move_that_is_not_a_vector_is_refused_not_guessed) ... FAIL
 test_a_new_transform_replaces_the_last_one (tests.test_preview.TestPreviewContracts.test_a_new_transform_replaces_the_last_one) ... FAIL
 test_a_rotation_with_a_bad_angle_centre_or_axis_is_refused (tests.test_preview.TestPreviewContracts.test_a_rotation_with_a_bad_angle_centre_or_axis_is_refused) ... FAIL
+test_a_session_replaced_by_a_new_one_says_so_when_used (tests.test_preview.TestPreviewContracts.test_a_session_replaced_by_a_new_one_says_so_when_used) ... FAIL
 test_a_transform_that_is_not_a_placement_is_refused (tests.test_preview.TestPreviewContracts.test_a_transform_that_is_not_a_placement_is_refused) ... ok
 test_a_zero_move_commits_as_one_step_that_changes_nothing (tests.test_preview.TestPreviewContracts.test_a_zero_move_commits_as_one_step_that_changes_nothing) ... ok
 test_a_zero_rotation_commits_as_one_step_that_changes_nothing (tests.test_preview.TestPreviewContracts.test_a_zero_rotation_commits_as_one_step_that_changes_nothing) ... ok
+test_cancel_keeps_a_change_other_code_committed_meanwhile (tests.test_preview.TestPreviewContracts.test_cancel_keeps_a_change_other_code_committed_meanwhile) ... FAIL
 test_cancel_restores_placements_and_derived_state_exactly (tests.test_preview.TestPreviewContracts.test_cancel_restores_placements_and_derived_state_exactly) ... FAIL
 test_cancel_still_restores_if_other_code_used_a_transaction_meanwhile (tests.test_preview.TestPreviewContracts.test_cancel_still_restores_if_other_code_used_a_transaction_meanwhile) ... FAIL
+test_commit_is_its_own_undo_step_even_if_other_code_committed_meanwhile (tests.test_preview.TestPreviewContracts.test_commit_is_its_own_undo_step_even_if_other_code_committed_meanwhile) ... FAIL
 test_committing_with_no_transform_set_is_still_one_undo_step (tests.test_preview.TestPreviewContracts.test_committing_with_no_transform_set_is_still_one_undo_step) ... ok
 test_opening_a_second_session_cancels_the_first_and_keeps_undo_whole (tests.test_preview.TestPreviewContracts.test_opening_a_second_session_cancels_the_first_and_keeps_undo_whole) ... FAIL
 test_what_is_committed_is_exactly_what_was_shown (tests.test_preview.TestPreviewContracts.test_what_is_committed_is_exactly_what_was_shown) ... FAIL
@@ -126,10 +140,31 @@ test_commit_selects_what_it_committed (tests.test_preview.TestPreviewSession.tes
 test_the_originals_are_remembered (tests.test_preview.TestPreviewSession.test_the_originals_are_remembered) ... ok
 
 ======================================================================
+ERROR: test_a_zero_tangential_distance_adds_no_rings_instead_of_crashing (tests.test_array.TestCircularArray.test_a_zero_tangential_distance_adds_no_rings_instead_of_crashing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 199, in test_a_zero_tangential_distance_adds_no_rings_instead_of_crashing
+    self.doc.recompute()
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/FreeCAD.py", line 804, in recompute
+    o.recompute()
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/FreeCAD.py", line 675, in recompute
+    proxy.execute(self)
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/draftkit/draftobjects/array.py", line 233, in execute
+    pls = circ_placements(obj.Base.Placement,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/draftkit/draftobjects/array.py", line 325, in circ_placements
+    n = math.floor(circumference / tan_distance)
+                   ~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/FreeCAD.py", line 400, in __rtruediv__
+    return self._val(other) / self.Value
+           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+ZeroDivisionError: float division by zero
+
+======================================================================
 ERROR: test_a_polar_array_of_one_over_a_partial_sweep_is_just_the_base (tests.test_array.TestZeroElementArrays.test_a_polar_array_of_one_over_a_partial_sweep_is_just_the_base)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 278, in test_a_polar_array_of_one_over_a_partial_sweep_is_just_the_base
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 331, in test_a_polar_array_of_one_over_a_partial_sweep_is_just_the_base
     a = make_polar_array(self.rect, number=1, angle=180, doc=self.doc)
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/draftkit/draftmake/make_array.py", line 41, in make_polar_array
@@ -150,7 +185,7 @@ ZeroDivisionError: float division by zero
 ERROR: test_scale_refuses_a_factor_that_is_not_a_vector (tests.test_modification.TestModifiers.test_scale_refuses_a_factor_that_is_not_a_vector)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 166, in test_scale_refuses_a_factor_that_is_not_a_vector
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 167, in test_scale_refuses_a_factor_that_is_not_a_vector
     scale(self.rect, 2)
   File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/draftkit/draftfunctions/scale.py", line 49, in scale
     scale_vector_from_center(glp.multVec(p), scale_factor, center)
@@ -160,10 +195,19 @@ Traceback (most recent call last):
 AttributeError: 'int' object has no attribute 'x'
 
 ======================================================================
+ERROR: test_a_closed_document_does_not_keep_its_session_alive (tests.test_preview.TestPreviewContracts.test_a_closed_document_does_not_keep_its_session_alive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 290, in test_a_closed_document_does_not_keep_its_session_alive
+    for sess in preview_module._ACTIVE.values()))
+                ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'draftfunctions.preview' has no attribute '_ACTIVE'
+
+======================================================================
 FAIL: test_the_array_rebuilds_when_its_base_moved_in_the_same_recompute_as_itself (tests.test_array.TestArrayFollowsItsInputs.test_the_array_rebuilds_when_its_base_moved_in_the_same_recompute_as_itself)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 205, in test_the_array_rebuilds_when_its_base_moved_in_the_same_recompute_as_itself
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 234, in test_the_array_rebuilds_when_its_base_moved_in_the_same_recompute_as_itself
     self.assertEqual(positions(self.arr), [(100, 0, 0), (120, 0, 0), (140, 0, 0)])
 AssertionError: Lists differ: [(0.0, 0.0, 0.0), (20.0, 0.0, 0.0), (40.0, 0.0, 0.0)] != [(100, 0, 0), (120, 0, 0), (140, 0, 0)]
 
@@ -173,6 +217,44 @@ First differing element 0:
 
 - [(0.0, 0.0, 0.0), (20.0, 0.0, 0.0), (40.0, 0.0, 0.0)]
 + [(100, 0, 0), (120, 0, 0), (140, 0, 0)]
+
+======================================================================
+FAIL: test_every_ring_is_a_true_circle_round_center_wherever_the_base_is (tests.test_array.TestCircularArray.test_every_ring_is_a_true_circle_round_center_wherever_the_base_is)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 185, in test_every_ring_is_a_true_circle_round_center_wherever_the_base_is
+    self.assertEqual(radii, [50.0, 100.0])
+AssertionError: Lists differ: [0.0, 25.066647, 49.737977, 50.0, 61.96568[165 chars]5346] != [50.0, 100.0]
+
+First differing element 0:
+0.0
+50.0
+
+First list contains 18 additional elements.
+First extra element 2:
+49.737977
+
++ [50.0, 100.0]
+- [0.0,
+-  25.066647,
+-  49.737977,
+-  50.0,
+-  61.965684,
+-  73.624911,
+-  86.60254,
+-  96.350735,
+-  111.803399,
+-  117.55705,
+-  132.287566,
+-  136.909421,
+-  145.465646,
+-  150.0,
+-  154.102649,
+-  168.865585,
+-  180.96541,
+-  190.211303,
+-  196.45745,
+-  199.605346]
 
 ======================================================================
 FAIL: test_rings_are_centred_on_center_when_the_base_sits_there (tests.test_array.TestCircularArray.test_rings_are_centred_on_center_when_the_base_sits_there)
@@ -194,9 +276,9 @@ AssertionError: -1641.8461131828624 != 0.0 within 6 places (1641.8461131828624 d
 FAIL: test_a_circular_array_of_zero_circles_has_no_elements (tests.test_array.TestZeroElementArrays.test_a_circular_array_of_zero_circles_has_no_elements)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 289, in test_a_circular_array_of_zero_circles_has_no_elements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 342, in test_a_circular_array_of_zero_circles_has_no_elements
     self.assertElements(a, 0)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 242, in assertElements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 295, in assertElements
     self.assertEqual(arr.Count, n)
 AssertionError: 1 != 0
 
@@ -204,9 +286,9 @@ AssertionError: 1 != 0
 FAIL: test_a_negative_number_is_treated_as_zero (tests.test_array.TestZeroElementArrays.test_a_negative_number_is_treated_as_zero)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 275, in test_a_negative_number_is_treated_as_zero
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 328, in test_a_negative_number_is_treated_as_zero
     self.assertElements(a, 0)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 242, in assertElements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 295, in assertElements
     self.assertEqual(arr.Count, n)
 AssertionError: 1 != 0
 
@@ -214,9 +296,9 @@ AssertionError: 1 != 0
 FAIL: test_a_polar_array_of_zero_has_no_elements (tests.test_array.TestZeroElementArrays.test_a_polar_array_of_zero_has_no_elements)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 268, in test_a_polar_array_of_zero_has_no_elements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 321, in test_a_polar_array_of_zero_has_no_elements
     self.assertElements(a, 0)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 242, in assertElements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 295, in assertElements
     self.assertEqual(arr.Count, n)
 AssertionError: 1 != 0
 
@@ -224,9 +306,9 @@ AssertionError: 1 != 0
 FAIL: test_a_zero_count_in_any_direction_means_no_elements (tests.test_array.TestZeroElementArrays.test_a_zero_count_in_any_direction_means_no_elements)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 251, in test_a_zero_count_in_any_direction_means_no_elements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 304, in test_a_zero_count_in_any_direction_means_no_elements
     self.assertElements(a, 0)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 242, in assertElements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 295, in assertElements
     self.assertEqual(arr.Count, n)
 AssertionError: 3 != 0
 
@@ -234,9 +316,9 @@ AssertionError: 3 != 0
 FAIL: test_an_array_with_no_base_has_no_elements (tests.test_array.TestZeroElementArrays.test_an_array_with_no_base_has_no_elements)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 261, in test_an_array_with_no_base_has_no_elements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 314, in test_an_array_with_no_base_has_no_elements
     self.assertElements(a, 0)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 242, in assertElements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 295, in assertElements
     self.assertEqual(arr.Count, n)
 AssertionError: 3 != 0
 
@@ -244,7 +326,7 @@ AssertionError: 3 != 0
 FAIL: test_scale_copy_of_a_group_puts_the_copies_in_the_new_group (tests.test_modification.TestModifiers.test_scale_copy_of_a_group_puts_the_copies_in_the_new_group)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 155, in test_scale_copy_of_a_group_puts_the_copies_in_the_new_group
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 156, in test_scale_copy_of_a_group_puts_the_copies_in_the_new_group
     self.assertNotIn(new_groups[0].Group[0], before)
 AssertionError: <Part::Part2DObjectPython object Wire> unexpectedly found in [<Part::Part2DObjectPython object Wire>, <App::DocumentObjectGroup object Group>]
 
@@ -252,7 +334,7 @@ AssertionError: <Part::Part2DObjectPython object Wire> unexpectedly found in [<P
 FAIL: test_scaling_a_group_leaves_the_groups_own_placement_alone (tests.test_modification.TestModifiers.test_scaling_a_group_leaves_the_groups_own_placement_alone)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 162, in test_scaling_a_group_leaves_the_groups_own_placement_alone
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 163, in test_scaling_a_group_leaves_the_groups_own_placement_alone
     self.assertTrue(group.Placement.Base.isEqual(App.Vector(7, 0, 0), 1e-9))
 AssertionError: False is not true
 
@@ -260,7 +342,7 @@ AssertionError: False is not true
 FAIL: test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame (tests.test_modification.TestModifiers.test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 205, in test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 206, in test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame
     self.assertEqual(self._element0_xrange(arr), (20, 40))
 AssertionError: Tuples differ: (10.0, 20.0) != (20, 40)
 
@@ -275,7 +357,7 @@ First differing element 0:
 FAIL: test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once (tests.test_modification.TestModifiers.test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 194, in test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 195, in test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once
     self.assertEqual(self._element0_xrange(arr), (-80, -60))
 AssertionError: Tuples differ: (-90.0, -80.0) != (-80, -60)
 
@@ -290,17 +372,73 @@ First differing element 0:
 FAIL: test_scaling_base_and_array_together_still_resizes_the_copies (tests.test_modification.TestModifiers.test_scaling_base_and_array_together_still_resizes_the_copies)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 178, in test_scaling_base_and_array_together_still_resizes_the_copies
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 179, in test_scaling_base_and_array_together_still_resizes_the_copies
     self.assertAlmostEqual(arr.Shape.Area, 3 * 200, places=6)
 AssertionError: 150.0 != 600 within 6 places (450.0 difference)
+
+======================================================================
+FAIL: test_a_scaled_copy_of_an_array_and_its_base_uses_the_copied_base (tests.test_modification.TestScalingAnArrayWithItsBase.test_a_scaled_copy_of_an_array_and_its_base_uses_the_copied_base)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 295, in test_a_scaled_copy_of_an_array_and_its_base_uses_the_copied_base
+    self.assertIs(new_arr.Base, new_box)
+AssertionError: <Part::Part2DObjectPython object Wire> is not <Part::Part2DObjectPython object Wire002>
+
+======================================================================
+FAIL: test_an_uneven_stretch_of_a_polar_array_is_refused_and_changes_nothing (tests.test_modification.TestScalingAnArrayWithItsBase.test_an_uneven_stretch_of_a_polar_array_is_refused_and_changes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 270, in test_an_uneven_stretch_of_a_polar_array_is_refused_and_changes_nothing
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_an_uneven_stretch_of_a_turned_ortho_array_follows_the_global_axes (tests.test_modification.TestScalingAnArrayWithItsBase.test_an_uneven_stretch_of_a_turned_ortho_array_follows_the_global_axes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 245, in test_an_uneven_stretch_of_a_turned_ortho_array_follows_the_global_axes
+    self.assertScaledArrangement(arr, before, self.F, self.C)
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 238, in assertScaledArrangement
+    self.assertTrue(got.isEqual(want, 1e-6), f"{got} != {want}")
+AssertionError: False is not true : Vector (-25, 37, 0) != Vector (-45, 37, 0)
+
+======================================================================
+FAIL: test_one_base_under_two_differently_placed_arrays_is_refused (tests.test_modification.TestScalingAnArrayWithItsBase.test_one_base_under_two_differently_placed_arrays_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 282, in test_one_base_under_two_differently_placed_arrays_is_refused
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_the_rings_of_a_circular_array_scale_with_its_copies (tests.test_modification.TestScalingAnArrayWithItsBase.test_the_rings_of_a_circular_array_scale_with_its_copies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 263, in test_the_rings_of_a_circular_array_scale_with_its_copies
+    self.assertScaledArrangement(arr, before, App.Vector(2, 2, 2), self.C)
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 238, in assertScaledArrangement
+    self.assertTrue(got.isEqual(want, 1e-6), f"{got} != {want}")
+AssertionError: False is not true : Vector (15, 25, 0) != Vector (45, 45, 0)
+
+======================================================================
+FAIL: test_the_spacing_of_a_polar_array_scales_with_its_copies (tests.test_modification.TestScalingAnArrayWithItsBase.test_the_spacing_of_a_polar_array_scales_with_its_copies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 254, in test_the_spacing_of_a_polar_array_scales_with_its_copies
+    self.assertScaledArrangement(arr, before, App.Vector(2, 2, 2), self.C)
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 238, in assertScaledArrangement
+    self.assertTrue(got.isEqual(want, 1e-6), f"{got} != {want}")
+AssertionError: False is not true : Vector (15, 25, 0) != Vector (45, 45, 0)
 
 ======================================================================
 FAIL: test_a_committed_session_is_one_undo_step_back_to_before_it_opened (tests.test_preview.TestPreviewContracts.test_a_committed_session_is_one_undo_step_back_to_before_it_opened)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 174, in test_a_committed_session_is_one_undo_step_back_to_before_it_opened
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 176, in test_a_committed_session_is_one_undo_step_back_to_before_it_opened
     self.assertSameAsBefore()
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 130, in assertSameAsBefore
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 132, in assertSameAsBefore
     self.assertTrue(now["placements"][name].isSame(pla, tol),
 AssertionError: False is not true : Wire: Placement [Pos=Vector (38, 20, 0), Rotation (axis=Vector (0, 0, 1), angle=30 deg)] != Placement [Pos=Vector (30, 20, 0), Rotation (axis=Vector (0, 0, 1), angle=30 deg)]
 
@@ -308,9 +446,9 @@ AssertionError: False is not true : Wire: Placement [Pos=Vector (38, 20, 0), Rot
 FAIL: test_a_move_that_is_not_a_vector_is_refused_not_guessed (tests.test_preview.TestPreviewContracts.test_a_move_that_is_not_a_vector_is_refused_not_guessed)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 229, in test_a_move_that_is_not_a_vector_is_refused_not_guessed
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 231, in test_a_move_that_is_not_a_vector_is_refused_not_guessed
     self.assertRefusedAndUnchanged(s, lambda: s.move(5))
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 221, in assertRefusedAndUnchanged
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 223, in assertRefusedAndUnchanged
     with self.assertRaises(TypeError):
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: TypeError not raised
@@ -319,7 +457,7 @@ AssertionError: TypeError not raised
 FAIL: test_a_new_transform_replaces_the_last_one (tests.test_preview.TestPreviewContracts.test_a_new_transform_replaces_the_last_one)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 142, in test_a_new_transform_replaces_the_last_one
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 144, in test_a_new_transform_replaces_the_last_one
     self.assertTrue(self.a.Placement.Base.isEqual(V(33, 20, 0), 1e-9))
 AssertionError: False is not true
 
@@ -327,20 +465,37 @@ AssertionError: False is not true
 FAIL: test_a_rotation_with_a_bad_angle_centre_or_axis_is_refused (tests.test_preview.TestPreviewContracts.test_a_rotation_with_a_bad_angle_centre_or_axis_is_refused)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 234, in test_a_rotation_with_a_bad_angle_centre_or_axis_is_refused
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 236, in test_a_rotation_with_a_bad_angle_centre_or_axis_is_refused
     self.assertRefusedAndUnchanged(s, lambda: s.rotate("90"))
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 221, in assertRefusedAndUnchanged
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 223, in assertRefusedAndUnchanged
     with self.assertRaises(TypeError):
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: TypeError not raised
 
 ======================================================================
+FAIL: test_a_session_replaced_by_a_new_one_says_so_when_used (tests.test_preview.TestPreviewContracts.test_a_session_replaced_by_a_new_one_says_so_when_used)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 280, in test_a_session_replaced_by_a_new_one_says_so_when_used
+    with self.assertRaisesRegex(RuntimeError, "another preview session"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: RuntimeError not raised
+
+======================================================================
+FAIL: test_cancel_keeps_a_change_other_code_committed_meanwhile (tests.test_preview.TestPreviewContracts.test_cancel_keeps_a_change_other_code_committed_meanwhile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 274, in test_cancel_keeps_a_change_other_code_committed_meanwhile
+    self.assertTrue(self.a.Placement.isSame(theirs, 0.0))
+AssertionError: False is not true
+
+======================================================================
 FAIL: test_cancel_restores_placements_and_derived_state_exactly (tests.test_preview.TestPreviewContracts.test_cancel_restores_placements_and_derived_state_exactly)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 157, in test_cancel_restores_placements_and_derived_state_exactly
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 159, in test_cancel_restores_placements_and_derived_state_exactly
     self.assertSameAsBefore()
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 136, in assertSameAsBefore
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 138, in assertSameAsBefore
     self.assertTrue(got.isSame(want, tol), f"{got} != {want}")
 AssertionError: False is not true : Placement [Pos=Vector (12.8954, 61.1202, 0), Rotation (axis=Vector (0, 0, 1), angle=67 deg)] != Placement [Pos=Vector (30, 20, 0), Rotation (axis=Vector (0, 0, 1), angle=30 deg)]
 
@@ -348,17 +503,25 @@ AssertionError: False is not true : Placement [Pos=Vector (12.8954, 61.1202, 0),
 FAIL: test_cancel_still_restores_if_other_code_used_a_transaction_meanwhile (tests.test_preview.TestPreviewContracts.test_cancel_still_restores_if_other_code_used_a_transaction_meanwhile)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 218, in test_cancel_still_restores_if_other_code_used_a_transaction_meanwhile
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 220, in test_cancel_still_restores_if_other_code_used_a_transaction_meanwhile
     self.assertSameAsBefore()
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 136, in assertSameAsBefore
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 138, in assertSameAsBefore
     self.assertTrue(got.isSame(want, tol), f"{got} != {want}")
 AssertionError: False is not true : Placement [Pos=Vector (12.8954, 61.1202, 0), Rotation (axis=Vector (0, 0, 1), angle=67 deg)] != Placement [Pos=Vector (30, 20, 0), Rotation (axis=Vector (0, 0, 1), angle=30 deg)]
+
+======================================================================
+FAIL: test_commit_is_its_own_undo_step_even_if_other_code_committed_meanwhile (tests.test_preview.TestPreviewContracts.test_commit_is_its_own_undo_step_even_if_other_code_committed_meanwhile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 262, in test_commit_is_its_own_undo_step_even_if_other_code_committed_meanwhile
+    self.assertTrue(self.a.Placement.isSame(shown, 0.0))
+AssertionError: False is not true
 
 ======================================================================
 FAIL: test_opening_a_second_session_cancels_the_first_and_keeps_undo_whole (tests.test_preview.TestPreviewContracts.test_opening_a_second_session_cancels_the_first_and_keeps_undo_whole)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 204, in test_opening_a_second_session_cancels_the_first_and_keeps_undo_whole
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 206, in test_opening_a_second_session_cancels_the_first_and_keeps_undo_whole
     self.assertFalse(first.is_active)
 AssertionError: True is not false
 
@@ -366,7 +529,7 @@ AssertionError: True is not false
 FAIL: test_what_is_committed_is_exactly_what_was_shown (tests.test_preview.TestPreviewContracts.test_what_is_committed_is_exactly_what_was_shown)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 151, in test_what_is_committed_is_exactly_what_was_shown
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 153, in test_what_is_committed_is_exactly_what_was_shown
     self.assertTrue(pla.isSame(shown[name], 0.0), f"{pla} != {shown[name]}")
 AssertionError: False is not true : Placement [Pos=Vector (-25.5117, 83.6665, 0), Rotation (axis=Vector (0, 0, 1), angle=104 deg)] != Placement [Pos=Vector (12.8954, 61.1202, 0), Rotation (axis=Vector (0, 0, 1), angle=67 deg)]
 
@@ -374,9 +537,9 @@ AssertionError: False is not true : Placement [Pos=Vector (-25.5117, 83.6665, 0)
 FAIL: test_whole_and_fractional_angles_are_both_accepted (tests.test_preview.TestPreviewContracts.test_whole_and_fractional_angles_are_both_accepted)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 249, in test_whole_and_fractional_angles_are_both_accepted
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 251, in test_whole_and_fractional_angles_are_both_accepted
     self.assertSameAsBefore()
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 136, in assertSameAsBefore
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 138, in assertSameAsBefore
     self.assertTrue(got.isSame(want, tol), f"{got} != {want}")
 AssertionError: False is not true : Placement [Pos=Vector (-25.5625, 24.7911, 0), Rotation (axis=Vector (0, 0, 1), angle=132.5 deg)] != Placement [Pos=Vector (30, 20, 0), Rotation (axis=Vector (0, 0, 1), angle=30 deg)]
 
@@ -384,7 +547,7 @@ AssertionError: False is not true : Placement [Pos=Vector (-25.5625, 24.7911, 0)
 FAIL: test_a_cancelled_preview_leaves_nothing_for_a_later_recompute_to_trip_over (tests.test_preview.TestPreviewDownstream.test_a_cancelled_preview_leaves_nothing_for_a_later_recompute_to_trip_over)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 313, in test_a_cancelled_preview_leaves_nothing_for_a_later_recompute_to_trip_over
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 354, in test_a_cancelled_preview_leaves_nothing_for_a_later_recompute_to_trip_over
     self.assertEqual([round(p.Base.x, 6) for p in self.arr.PlacementList],
 AssertionError: Lists differ: [0.0, 20.0, 40.0] != [100, 120, 140]
 
@@ -403,7 +566,7 @@ First differing element 0:
 FAIL: test_previewing_base_and_array_together_moves_the_copies_once (tests.test_preview.TestPreviewDownstream.test_previewing_base_and_array_together_moves_the_copies_once)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 320, in test_previewing_base_and_array_together_moves_the_copies_once
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 361, in test_previewing_base_and_array_together_moves_the_copies_once
     self.assertEqual(xs, [100, 120, 140])
 AssertionError: Lists differ: [200.0, 220.0, 240.0] != [100, 120, 140]
 
@@ -418,9 +581,9 @@ First differing element 0:
 FAIL: test_a_committed_preview_leaves_the_array_as_a_direct_rotate_would (tests.test_preview.TestPreviewDownstreamOfEveryArrayKind.test_a_committed_preview_leaves_the_array_as_a_direct_rotate_would) (kind='ortho')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 367, in test_a_committed_preview_leaves_the_array_as_a_direct_rotate_would
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 408, in test_a_committed_preview_leaves_the_array_as_a_direct_rotate_would
     self.assertArraysMatch(arr, ref, 1e-9)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 353, in assertArraysMatch
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 394, in assertArraysMatch
     self.assertTrue(g.isSame(w, tol), f"{g} != {w}")
 AssertionError: False is not true : Placement [Pos=Vector (-25.5117, 83.6665, 0), Rotation (axis=Vector (0, 0, 1), angle=104 deg)] != Placement [Pos=Vector (12.8954, 61.1202, 0), Rotation (axis=Vector (0, 0, 1), angle=67 deg)]
 
@@ -428,9 +591,9 @@ AssertionError: False is not true : Placement [Pos=Vector (-25.5117, 83.6665, 0)
 FAIL: test_a_committed_preview_leaves_the_array_as_a_direct_rotate_would (tests.test_preview.TestPreviewDownstreamOfEveryArrayKind.test_a_committed_preview_leaves_the_array_as_a_direct_rotate_would) (kind='polar')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 367, in test_a_committed_preview_leaves_the_array_as_a_direct_rotate_would
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 408, in test_a_committed_preview_leaves_the_array_as_a_direct_rotate_would
     self.assertArraysMatch(arr, ref, 1e-9)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 353, in assertArraysMatch
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 394, in assertArraysMatch
     self.assertTrue(g.isSame(w, tol), f"{g} != {w}")
 AssertionError: False is not true : Placement [Pos=Vector (-25.5117, 83.6665, 0), Rotation (axis=Vector (0, 0, 1), angle=104 deg)] != Placement [Pos=Vector (12.8954, 61.1202, 0), Rotation (axis=Vector (0, 0, 1), angle=67 deg)]
 
@@ -438,9 +601,9 @@ AssertionError: False is not true : Placement [Pos=Vector (-25.5117, 83.6665, 0)
 FAIL: test_a_committed_preview_leaves_the_array_as_a_direct_rotate_would (tests.test_preview.TestPreviewDownstreamOfEveryArrayKind.test_a_committed_preview_leaves_the_array_as_a_direct_rotate_would) (kind='circular')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 367, in test_a_committed_preview_leaves_the_array_as_a_direct_rotate_would
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 408, in test_a_committed_preview_leaves_the_array_as_a_direct_rotate_would
     self.assertArraysMatch(arr, ref, 1e-9)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 353, in assertArraysMatch
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 394, in assertArraysMatch
     self.assertTrue(g.isSame(w, tol), f"{g} != {w}")
 AssertionError: False is not true : Placement [Pos=Vector (-25.5117, 83.6665, 0), Rotation (axis=Vector (0, 0, 1), angle=104 deg)] != Placement [Pos=Vector (12.8954, 61.1202, 0), Rotation (axis=Vector (0, 0, 1), angle=67 deg)]
 
@@ -448,7 +611,7 @@ AssertionError: False is not true : Placement [Pos=Vector (-25.5117, 83.6665, 0)
 FAIL: test_cancel_restores_the_arrays_shape_corner_for_corner (tests.test_preview.TestPreviewDownstreamOfEveryArrayKind.test_cancel_restores_the_arrays_shape_corner_for_corner) (kind='ortho')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 380, in test_cancel_restores_the_arrays_shape_corner_for_corner
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 421, in test_cancel_restores_the_arrays_shape_corner_for_corner
     self.assertTrue(g.isEqual(w, 0.0), f"{g} != {w}")
 AssertionError: False is not true : Vector (12.8954, 61.1202, 0) != Vector (30, 20, 0)
 
@@ -456,7 +619,7 @@ AssertionError: False is not true : Vector (12.8954, 61.1202, 0) != Vector (30, 
 FAIL: test_cancel_restores_the_arrays_shape_corner_for_corner (tests.test_preview.TestPreviewDownstreamOfEveryArrayKind.test_cancel_restores_the_arrays_shape_corner_for_corner) (kind='polar')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 380, in test_cancel_restores_the_arrays_shape_corner_for_corner
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 421, in test_cancel_restores_the_arrays_shape_corner_for_corner
     self.assertTrue(g.isEqual(w, 0.0), f"{g} != {w}")
 AssertionError: False is not true : Vector (12.8954, 61.1202, 0) != Vector (30, 20, 0)
 
@@ -464,7 +627,7 @@ AssertionError: False is not true : Vector (12.8954, 61.1202, 0) != Vector (30, 
 FAIL: test_cancel_restores_the_arrays_shape_corner_for_corner (tests.test_preview.TestPreviewDownstreamOfEveryArrayKind.test_cancel_restores_the_arrays_shape_corner_for_corner) (kind='circular')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 380, in test_cancel_restores_the_arrays_shape_corner_for_corner
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 421, in test_cancel_restores_the_arrays_shape_corner_for_corner
     self.assertTrue(g.isEqual(w, 0.0), f"{g} != {w}")
 AssertionError: False is not true : Vector (12.8954, 61.1202, 0) != Vector (30, 20, 0)
 
@@ -472,9 +635,9 @@ AssertionError: False is not true : Vector (12.8954, 61.1202, 0) != Vector (30, 
 FAIL: test_undoing_a_committed_preview_restores_the_array_exactly (tests.test_preview.TestPreviewDownstreamOfEveryArrayKind.test_undoing_a_committed_preview_restores_the_array_exactly) (kind='ortho')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 389, in test_undoing_a_committed_preview_restores_the_array_exactly
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 430, in test_undoing_a_committed_preview_restores_the_array_exactly
     self.assertArraysMatch(arr, ref, 0.0)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 353, in assertArraysMatch
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 394, in assertArraysMatch
     self.assertTrue(g.isSame(w, tol), f"{g} != {w}")
 AssertionError: False is not true : Placement [Pos=Vector (12.8954, 61.1202, 0), Rotation (axis=Vector (0, 0, 1), angle=67 deg)] != Placement [Pos=Vector (30, 20, 0), Rotation (axis=Vector (0, 0, 1), angle=30 deg)]
 
@@ -482,9 +645,9 @@ AssertionError: False is not true : Placement [Pos=Vector (12.8954, 61.1202, 0),
 FAIL: test_undoing_a_committed_preview_restores_the_array_exactly (tests.test_preview.TestPreviewDownstreamOfEveryArrayKind.test_undoing_a_committed_preview_restores_the_array_exactly) (kind='polar')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 389, in test_undoing_a_committed_preview_restores_the_array_exactly
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 430, in test_undoing_a_committed_preview_restores_the_array_exactly
     self.assertArraysMatch(arr, ref, 0.0)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 353, in assertArraysMatch
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 394, in assertArraysMatch
     self.assertTrue(g.isSame(w, tol), f"{g} != {w}")
 AssertionError: False is not true : Placement [Pos=Vector (12.8954, 61.1202, 0), Rotation (axis=Vector (0, 0, 1), angle=67 deg)] != Placement [Pos=Vector (30, 20, 0), Rotation (axis=Vector (0, 0, 1), angle=30 deg)]
 
@@ -492,9 +655,9 @@ AssertionError: False is not true : Placement [Pos=Vector (12.8954, 61.1202, 0),
 FAIL: test_undoing_a_committed_preview_restores_the_array_exactly (tests.test_preview.TestPreviewDownstreamOfEveryArrayKind.test_undoing_a_committed_preview_restores_the_array_exactly) (kind='circular')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 389, in test_undoing_a_committed_preview_restores_the_array_exactly
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 430, in test_undoing_a_committed_preview_restores_the_array_exactly
     self.assertArraysMatch(arr, ref, 0.0)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 353, in assertArraysMatch
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 394, in assertArraysMatch
     self.assertTrue(g.isSame(w, tol), f"{g} != {w}")
 AssertionError: False is not true : Placement [Pos=Vector (12.8954, 61.1202, 0), Rotation (axis=Vector (0, 0, 1), angle=67 deg)] != Placement [Pos=Vector (30, 20, 0), Rotation (axis=Vector (0, 0, 1), angle=30 deg)]
 
@@ -502,7 +665,7 @@ AssertionError: False is not true : Placement [Pos=Vector (12.8954, 61.1202, 0),
 FAIL: test_a_group_alone_and_a_group_in_a_list_preview_the_same_objects (tests.test_preview.TestPreviewSelection.test_a_group_alone_and_a_group_in_a_list_preview_the_same_objects)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 272, in test_a_group_alone_and_a_group_in_a_list_preview_the_same_objects
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 313, in test_a_group_alone_and_a_group_in_a_list_preview_the_same_objects
     self.assertEqual(alone_objs, listed.objects)
 AssertionError: Lists differ: [<App[30 chars]roup>] != [<App[30 chars]roup>, <Part::Part2DObjectPython object Wire>,[38 chars]002>]
 
@@ -523,7 +686,7 @@ First extra element 1:
 FAIL: test_a_group_alone_and_in_a_list_end_in_the_same_placements (tests.test_preview.TestPreviewSelection.test_a_group_alone_and_in_a_list_end_in_the_same_placements)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 281, in test_a_group_alone_and_in_a_list_end_in_the_same_placements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 322, in test_a_group_alone_and_in_a_list_end_in_the_same_placements
     self.assertEqual(results[0].keys(), results[1].keys())
 AssertionError: dict_keys(['Group']) != dict_keys(['Group', 'Wire', 'Wire002'])
 
@@ -531,7 +694,7 @@ AssertionError: dict_keys(['Group']) != dict_keys(['Group', 'Wire', 'Wire002'])
 FAIL: test_an_object_listed_twice_is_transformed_once (tests.test_preview.TestPreviewSelection.test_an_object_listed_twice_is_transformed_once)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 293, in test_an_object_listed_twice_is_transformed_once
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 334, in test_an_object_listed_twice_is_transformed_once
     self.assertTrue(self.a.Placement.Base.isEqual(V(5, 0, 0), 1e-9))
 AssertionError: False is not true
 
@@ -539,11 +702,11 @@ AssertionError: False is not true
 FAIL: test_previewing_a_group_moves_its_contents_not_the_group_itself (tests.test_preview.TestPreviewSelection.test_previewing_a_group_moves_its_contents_not_the_group_itself)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 287, in test_previewing_a_group_moves_its_contents_not_the_group_itself
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 328, in test_previewing_a_group_moves_its_contents_not_the_group_itself
     self.assertTrue(self.a.Placement.Base.isEqual(V(10, 0, 0), 1e-9))
 AssertionError: False is not true
 
 ----------------------------------------------------------------------
-Ran 117 tests in 0.025s
+Ran 131 tests in 0.066s
 
-FAILED (failures=37, errors=2)
+FAILED (failures=47, errors=4)

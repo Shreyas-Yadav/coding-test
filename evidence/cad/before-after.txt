@@ -71,8 +71,8 @@ scale copy of a group -> {'Group': ['Wire'], 'Group002': ['Wire002']} | new obje
 ===== polar_circ_probe.py  —  AFTER (cad-preview-fixes)
 1. circular array, base OFF origin and turned: distance of each element from centre
    base at origin        ring-1 distances: [900.0]
-   base at (1200,0,0)    ring-1 distances: [300.0]
-   base at (1200,0,0)+30 ring-1 distances: [300.0]
+   base at (1200,0,0)    ring-1 distances: [900.0]
+   base at (1200,0,0)+30 ring-1 distances: [900.0]
 2. polar NumberPolar=1, angle 180
    -> 1
 3. zero cases
@@ -88,7 +88,7 @@ base (0.0, 0.0, 0.0) center (100.0, 0.0, 0.0) | ring-1 dist from BASE: [900.0, 9
 base (1200.0, 0.0, 0.0) center (1200.0, 0.0, 0.0) | ring-1 dist from BASE: [900.0, 1645.48, 2640.36, 3223.49] | from CENTER: [900.0, 1645.48, 2640.36, 3223.49]
 
 ===== circ_center_probe.py  —  AFTER (cad-preview-fixes)
-base (1200.0, 0.0, 0.0) center (0.0, 0.0, 0.0) | ring-1 dist from BASE: [900.0, 1039.75, 1300.08, 1476.04] | from CENTER: [300.0]
-base (0.0, 0.0, 0.0) center (100.0, 0.0, 0.0) | ring-1 dist from BASE: [900.0, 940.9, 1026.89, 1090.96] | from CENTER: [1000.0]
+base (1200.0, 0.0, 0.0) center (0.0, 0.0, 0.0) | ring-1 dist from BASE: [551.28, 1330.17, 1896.51, 2100.0] | from CENTER: [900.0]
+base (0.0, 0.0, 0.0) center (100.0, 0.0, 0.0) | ring-1 dist from BASE: [800.0, 841.29, 927.39, 991.05] | from CENTER: [900.0]
 base (1200.0, 0.0, 0.0) center (1200.0, 0.0, 0.0) | ring-1 dist from BASE: [900.0] | from CENTER: [900.0]
 
