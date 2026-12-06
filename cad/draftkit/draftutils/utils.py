@@ -69,14 +69,25 @@ def filter_objects(objects, copy=False):
     """Drop what a modifier must not act on directly.
 
     An array's elements are derived from its Base, so moving an element is
-    meaningless; the array as a whole is what moves.
+    meaningless; the array as a whole is what moves. Concretely: when an Array
+    and its Base are in the same selection, the Base is dropped, otherwise a
+    move would reach every copy twice (once through the Base, once through the
+    array's own placement). A Base selected WITHOUT its array is kept, and the
+    array follows it. When copying, nothing is dropped: copies of both are
+    independent objects.
+
+    Duplicates are dropped too, keeping the first occurrence.
     """
     out = []
     for obj in objects:
         if obj in out:
             continue
         out.append(obj)
-    return out
+    if copy:
+        return out
+    bases = {id(o.Base) for o in out
+             if get_type(o) in ARRAY_TYPES and getattr(o, "Base", None) is not None}
+    return [o for o in out if id(o) not in bases]
 
 
 def is_modification_allowed(obj):

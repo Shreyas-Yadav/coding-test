@@ -201,8 +201,16 @@ class Array(DraftLink):
 
     # -- recompute ---------------------------------------------------------
     def execute(self, obj):
-        """Derive the placements and publish the shape."""
-        if self.props_changed_placement_only() or not obj.Base:
+        """Derive the placements and publish the shape.
+
+        There is deliberately no "only my Placement changed, skip the rebuild"
+        shortcut here (Wire keeps one). An array has inputs upstream of it: its
+        Base can move in the same recompute as the array's own Placement, and
+        the array's change notes cannot see that, so skipping would publish
+        copies of where the Base used to be. Rebuilding gives the same result
+        whenever the shortcut would have been right.
+        """
+        if not obj.Base:
             self.props_changed_clear()
             return
 

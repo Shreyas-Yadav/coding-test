@@ -12,6 +12,8 @@ from draftmake.make_array import (
     make_ortho_array, make_polar_array, make_circular_array,
 )
 from draftobjects.array import rect_placements, polar_placements
+from draftfunctions.move import move
+from draftfunctions.rotate import rotate
 
 
 def positions(obj):
@@ -145,6 +147,56 @@ class TestCircularArray(unittest.TestCase):
         a = make_circular_array(self.rect, r_distance=50, tan_distance=100000,
                                 number=3, doc=self.doc)
         self.assertEqual(a.Count, 1)
+
+
+def world(arr):
+    """Where each copy really is: the array's own placement on top of each element's."""
+    return [arr.Placement.multiply(p) for p in arr.PlacementList]
+
+
+class TestArrayFollowsItsInputs(unittest.TestCase):
+    """After any recompute the derived state describes the current inputs,
+    and a selection moves each copy by the transformation exactly once."""
+
+    def setUp(self):
+        self.doc = App.newDocument("test")
+        App.ActiveDocument = self.doc
+        self.box = make_rectangle(10, 5, doc=self.doc)
+        self.arr = make_ortho_array(self.box, v_x=App.Vector(20, 0, 0),
+                                    v_y=App.Vector(0, 20, 0), n_x=3, n_y=1, n_z=1,
+                                    doc=self.doc)
+        self.doc.recompute()
+
+    def world_x(self):
+        return sorted(round(p.Base.x, 6) for p in world(self.arr))
+
+    def test_the_array_rebuilds_when_its_base_moved_in_the_same_recompute_as_itself(self):
+        self.box.Placement = App.Placement(App.Vector(100, 0, 0), App.Rotation())
+        self.arr.Placement = App.Placement(App.Vector(0, 50, 0), App.Rotation())
+        self.doc.recompute()
+        self.assertEqual(positions(self.arr), [(100, 0, 0), (120, 0, 0), (140, 0, 0)])
+
+    def test_moving_base_and_array_together_moves_the_copies_once(self):
+        move([self.box, self.arr], App.Vector(100, 0, 0))
+        self.doc.recompute()
+        self.assertEqual(self.world_x(), [100, 120, 140])
+
+    def test_rotating_base_and_array_together_turns_the_copies_once(self):
+        rotate([self.box, self.arr], 90)
+        self.doc.recompute()
+        got = sorted((round(p.Base.x, 6) + 0.0, round(p.Base.y, 6)) for p in world(self.arr))
+        self.assertEqual(got, [(0.0, 0.0), (0.0, 20.0), (0.0, 40.0)])
+        for p in world(self.arr):
+            self.assertAlmostEqual(math.degrees(p.Rotation.Angle), 90.0, places=6)
+
+    def test_moving_the_base_alone_still_moves_the_copies(self):
+        move(self.box, App.Vector(100, 0, 0))
+        self.doc.recompute()
+        self.assertEqual(self.world_x(), [100, 120, 140])
+
+    def test_copying_base_and_array_keeps_both(self):
+        made = move([self.box, self.arr], App.Vector(1, 0, 0), copy=True)
+        self.assertEqual(len(made), 2)
 
 
 if __name__ == "__main__":

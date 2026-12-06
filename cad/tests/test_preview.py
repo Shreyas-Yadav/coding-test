@@ -236,5 +236,32 @@ class TestPreviewSelection(unittest.TestCase):
         self.assertTrue(self.a.Placement.Base.isEqual(V(5, 0, 0), 1e-9))
 
 
+class TestPreviewDownstream(unittest.TestCase):
+    """Arrays downstream of a preview are right once the session ends."""
+
+    def setUp(self):
+        self.doc = App.newDocument("test")
+        App.ActiveDocument = self.doc
+        self.box = make_rectangle(10, 5, doc=self.doc)
+        self.arr = make_ortho_array(self.box, v_x=V(20, 0, 0), v_y=V(0, 20, 0),
+                                    n_x=3, n_y=1, n_z=1, doc=self.doc)
+        self.doc.recompute()
+
+    def test_a_cancelled_preview_leaves_nothing_for_a_later_recompute_to_trip_over(self):
+        s = begin_preview([self.arr])
+        s.move(V(0, 50, 0))
+        s.cancel()
+        self.box.Placement = App.Placement(V(100, 0, 0), App.Rotation())
+        self.doc.recompute()
+        self.assertEqual([round(p.Base.x, 6) for p in self.arr.PlacementList],
+                         [100, 120, 140])
+
+    def test_previewing_base_and_array_together_moves_the_copies_once(self):
+        begin_preview([self.box, self.arr]).move(V(100, 0, 0)).commit()
+        xs = sorted(round(self.arr.Placement.multVec(p.Base).x, 6)
+                    for p in self.arr.PlacementList)
+        self.assertEqual(xs, [100, 120, 140])
+
+
 if __name__ == "__main__":
     unittest.main()
