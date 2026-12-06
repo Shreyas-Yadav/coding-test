@@ -1,13 +1,20 @@
 # Handoff
 
-Assessment A, the takeoff engine, is finished. Assessment B, the CAD placement
-subsystem, has not been started yet.
+Both assessments are finished. Assessment A is the takeoff engine, and
+Assessment B is the CAD placement subsystem.
 
-The git history tells the story in four steps. `4bc978a` is the code exactly
-as I received it. `c103b55` finishes the wall-height feature and fixes the
-scale bugs. `a036273` makes old project files load with the same numbers as
-before. `f119f29` holds the fixes that came out of a code review of my own
+For A, the git history tells the story in four steps. `4bc978a` is the code
+exactly as I received it. `c103b55` finishes the wall-height feature and fixes
+the scale bugs. `a036273` makes old project files load with the same numbers
+as before. `f119f29` holds the fixes that came out of a code review of my own
 work.
+
+B was done on the branch `cad-preview-fixes`, one commit per step, each with
+its tests. `4602ccf` and `f661a3e` finish the preview session. `e64a422` makes
+the Array rebuild correctly and stops co-selected objects moving twice.
+`a70e91e` makes a zero-element array say Count 0. `732d548` fixes the circular
+array's centre. `1dda37c` fixes Scale. The last commit adds the evidence and
+this write-up.
 
 ## Summary
 
@@ -25,6 +32,17 @@ deliberately set to 0 ft got charged at the full default height anyway.
 I finished the feature, and along the way fixed several older bugs that made
 numbers wrong whenever a drawing's scale was changed. The test suite went
 from 98 tests to 143, and all of them pass.
+
+The CAD subsystem moves, rotates and scales objects, and it has "arrays":
+objects that stamp copies of another object in a pattern and report how many
+copies there are and where. The feature lets the interactive tools show a move
+or rotation over a selection before committing it, with Accept and Cancel. I
+found the preview session half built. Dragging back and forth piled the moves
+on top of each other. Accepting applied the move a second time. Undo didn't go
+back far enough, and Cancel left arrays showing stale copies. Underneath that
+were older bugs in the arrays themselves, which reported wrong counts and
+wrong positions without crashing. B's suite went from 75 tests to 106, and all
+of them pass.
 
 ## Findings
 
@@ -99,6 +117,65 @@ totals. One case differed. The original code always recalculated 0 SF walls
 when opening a file, so that's the number users had always seen, and my fix
 had stopped doing it (#17).
 
+### Assessment B
+
+Every B bug below was reproduced with a script in `evidence/cad/` first.
+`evidence/cad/before-after.txt` shows each script's output on the original
+code and on the fixed code, side by side.
+
+**The preview: moves piled up and got applied twice.** A drag sends a new
+"show it here" every time the mouse moves. The session applied each new move
+on top of where the object already was, instead of where it started. So
+dragging 5 to the right and then changing your mind to 3 left the box at 8
+(B1). Accept then applied the move one more time, so the box was committed at
+11 instead of the 8 the screen showed (B2). Undo restored the state just
+before Accept, which was the preview position, not the position before the
+session opened (B3).
+
+**Cancel left things behind.** Cancel put the placements back but never
+rebuilt the document. An array built from a previewed box kept showing copies
+in the preview position (B4). Cancel also left behind a small internal
+"what changed" note on each object, which the array uses to decide whether it
+can skip a rebuild. That note fooled a later, unrelated recompute (see B6).
+Separately, passing one group on its own skipped the group handling that the
+same group inside a list got, so the two behaved differently (B5).
+
+**Older array bugs.** These predate the feature. An array keeps a shortcut: if
+only its own position changed, it skips the rebuild, because the copies
+haven't changed relative to each other. But the note it checks can't see its
+base object. So when the box and its array moved in the same recompute, or
+after a cancelled preview left a stale note, the array kept copies where the
+box used to be (B6). A plain `move([box, array])` already triggered this,
+without any preview. An array asked for zero copies kept reporting its old
+count, because the code only published results "if there were any", and an
+empty list counts as false in Python (B7). Polar and circular arrays had the
+same problem in a different form. Asking for 0 still gave 1, a polar array of
+1 over a partial sweep crashed dividing by zero, and an array whose base was
+removed kept its old count (B8).
+
+**The circular array's centre (frames).** The circular array treated its
+`Center` as an offset from the base object, not as a point in the world, and
+it read its rotation axis in the base's own frame. Both are correct only when
+the base sits at the origin, which is exactly where every existing test put
+it. With the base at x=1200 and `Center` at x=1200, the ring went around
+x=2400 (B9).
+
+**Scale.** Copying a group with Scale produced a new group that still held the
+original objects, with the copies left in no group. Move and Rotate get this
+right (B10). Scale also changed a group's own placement, which Move and Rotate
+leave alone, and it crashed on `scale(box, 2)` instead of giving a clear
+error.
+
+**Bugs I found in my own fixes.** Fixing B6 exposed a hidden double move.
+Once the array rebuilt properly, `move([box, array], +100)` sent the copies
++200, because the box moved them once and the array's own position moved them
+again. The stale state had been masking it (B11). A comment in the code
+states the intent: an array's base is one of its elements, so when both are
+selected, the array is what moves. I made the shared selection filter do
+that. Then, while working on Scale, I noticed that this same filter would stop
+`scale([box, array])` from resizing the box at all (B12). A scale can't be
+carried by the array's position, so Scale is exempt.
+
 ## Root causes
 
 Most of the feature bugs come from one assumption: that 0 means "nothing".
@@ -122,6 +199,15 @@ directly instead of recalculating it from the shape's points. Bug #11 looks
 similar, because it's also "wrong after a scale change", but it has nothing to
 do with the cache. It's a mix-up between two units, PDF points and screen
 pixels.
+
+In B, the preview bugs (B1 to B3) come from one mistake: computing each new
+state from the *current* state instead of from the original, and writing the
+same change again at commit time. The array bugs (B4, B6) come from trusting
+derived state, the copies and the "what changed" note, after an input changed
+without a full rebuild. B7 and B8 are the same "zero means nothing" family as
+A's height bug, written as `if placements:` instead of `||`. B9 is the
+global-vs-own-frame trap the brief warns about. It hid because every test
+started at the origin.
 
 ## Feature implementation
 
@@ -152,7 +238,25 @@ and I didn't add a file version number (see Unresolved).
 
 **Assessment B: previewable placement**
 
-Not started.
+The session now opens one document transaction when it starts, so it holds a
+snapshot of the document exactly as it was. Every new transform is applied to
+the original placements, so a new one replaces the last. Commit writes
+nothing: the document already shows the transform, so closing the transaction
+keeps exactly that, as one undo step, and undo restores the snapshot. Cancel
+aborts the transaction. That restores every property of every object,
+including downstream arrays' counts and copies, so no rebuild is needed. The
+snapshot doesn't cover the "what changed" notes, because they live on the
+object's Python helper rather than in a property. So Cancel clears them for
+the previewed objects and everything downstream, found with the existing
+`dependents_of` helper. A single object, a list and a group all go through the
+same path, and a group's own position is never moved, matching `move()`.
+
+This had to reach the Array and the shared selection filter as well as the
+session. The brief requires downstream arrays to be right after a commit or a
+cancel, and that was impossible while the array could skip a needed rebuild.
+I removed the shortcut from the Array only. A Wire keeps it, because nothing
+sits upstream of a Wire. Rebuilding gives the same answer whenever the
+shortcut would have been right.
 
 ## Changes made
 
@@ -170,6 +274,13 @@ shortcut never saved anything meaningful. I also fixed the "1:50" import,
 made unmeasured shapes say "not measured yet" instead of "0 SF", stopped
 misspelled labels from deleting walls, and made duplicates move as a whole
 instead of getting squashed.
+
+In B, the main changes are in `draftfunctions/preview.py` (the session),
+`draftobjects/array.py` (no shortcut, zero cases, global centre),
+`draftobjects/draftlink.py` (always publish Count, even 0),
+`draftutils/utils.py` (drop an array's base when the array is selected too,
+except for copy and scale) and `draftfunctions/scale.py` (groups and input
+checks). I didn't touch the kernel stand-ins, `FreeCAD.py` and `Part.py`.
 
 ## Verification
 
@@ -195,6 +306,20 @@ numbers by hand, for example the lobby is 40.8 ft × 30.8 ft = 1256.64 SF, and
 after halving the drawing scale it should be a quarter of that, 314.16 SF,
 which is what the fixed code now gives.
 
+For B, all 75 original tests still pass, and I added 31, in `test_preview.py`,
+`test_array.py` and `test_modification.py`. Their fixtures deliberately start
+away from the origin and already rotated, because that's where the frame bugs
+hide. 23 of the 31 fail on the original code
+(`evidence/cad/red-run-against-baseline.txt`). The 8 that pass are guards for
+things that must keep working, for example "a zero move commits as one undo
+step that changes nothing". Some of the guards are a story of their own. The
+co-selected move tests passed on the original code only because the stale
+array happened to hide the double move. I watched them go red once the
+shortcut was removed, and green again after the filter fix. I didn't render
+any UI, because there isn't one here. The screen only draws what's in the
+document, and every rule in the brief is a rule about the document's data, so
+the tests act as the user and check that data.
+
 ## Regressions considered
 
 The main worry with a change this wide is breaking something that already
@@ -207,6 +332,15 @@ the same logic as before. One regression I did introduce and then fix: my
 first version made the agent's "add measurement" command reject a height on
 non-walls, which would have broken any assistant that always sends one. The
 code review caught it, and it's back to accepting and ignoring it.
+
+In B, the risky changes were the ones that reach beyond the preview. Removing
+the array shortcut could have changed results, but it only adds rebuilds, and
+a rebuild from the same inputs gives the same copies. The selection filter
+change affects Move, Rotate, Scale and the preview, so I tested each one with
+a co-selected base, and that's how I caught B12 before it shipped. The
+circular-centre fix does change visible output whenever the base is
+off-origin and `Center` is left at its default. The demo scene's `rings`
+array is one such case. That's intended, and it was agreed before the change.
 
 ## Unresolved
 
@@ -226,7 +360,16 @@ project's units, which might be metres. And supporting materials like paint
 and adhesive are calculated before the waste allowance is added, which may or
 may not be intended.
 
-All of Assessment B is still to do.
+In B, three things are left. The document has only one transaction slot, so
+while a preview is open, nothing else should open a transaction, and two
+sessions open on one document at the same time would clash. The tools would
+need to guarantee one session at a time, or the kernel would need nested
+transactions. Scale has no preview, because a stretch can't be expressed as a
+placement and the session holds one placement. That's a design decision, not
+an hour's work. And when a circular array's base is away from its `Center`,
+the number of copies per ring is still worked out from `RadialDistance`
+rather than from the ring's real size. That's how the upstream code is
+designed, and I left it alone.
 
 ## Assumptions
 
@@ -247,6 +390,13 @@ argue the 0 in the file should be kept instead, so I'm flagging it.
 I also assumed the agent's `commit_measurement` takes height in feet, because
 its field is literally named `height_ft`.
 
+For B, three choices need confirming. When an array and its base are selected
+together, I move the array and leave the base, following the comment in
+`filter_objects`. A base selected on its own still moves, and the copies
+follow it. A circular array's `Center` and axis are points in the world, as
+they already were for the polar array. And a count of zero or less means no
+elements for every array type, with `Count = 0`.
+
 ## Confidence
 
 | Claim | Confidence | Why |
@@ -256,6 +406,10 @@ its field is literally named `height_ft`.
 | Scale changes give correct numbers | High | Tests plus hand calculations |
 | Removing the shortcut won't feel slow | Moderate | Fast on my machine; not tested on slow hardware |
 | Recalculating old 0 SF walls is what the business wants | Moderate | Matches the old behaviour, but the brief can be read either way |
+| B: preview replaces, commits exactly, cancels and undoes to the pre-session state, arrays included | High | Tested with off-origin rotated fixtures; tests failed on the original code |
+| B: arrays report what they show, including zero | High | Tested for all three array types |
+| B: moving an array and its base together should move the array only | Moderate | Follows the code's own comment, but the hidden suite may expect something else |
+| B: circular `Center` should be global | Moderate | Matches polar and the property's description; changes output for off-origin bases |
 
 ## AI and tools
 
@@ -281,6 +435,16 @@ I verified every claim by running it myself: tests that failed before each fix
 and passed after, scripts run on both versions of the code, and hand
 calculations of the demo numbers.
 
+For B I worked the same way. Claude read the code, wrote probe scripts that
+printed the wrong numbers, explained each bug back to me until I could explain
+it myself, and then fixed one step at a time with tests first. A second model
+reviewed the plan before any code changed, and it caught B11 in advance. It
+pointed out that fixing the array shortcut alone would send co-selected
+copies twice as far. I rejected wiring in the unused `is_modification_allowed`
+helper, which it raised as an option, because that would forbid moving an
+array's base, and the brief requires that to work. The test suite caught B12,
+a regression in my own filter change, before it was committed.
+
 ## Anything else
 
 For whoever works on this next, three rules would have prevented most of
@@ -293,3 +457,9 @@ the shape's points, never edit them directly.
 Questions I'd ask the team: is the old-file rule right, should paint and
 adhesive include the waste allowance, and should all agent commands use the
 same height units?
+
+For B, two rules would have prevented most of the bugs. Compute a preview from
+the originals, and let the transaction, not hand-written code, decide what
+"put it back" means. And never let an object skip a rebuild based on its own
+change notes when something upstream of it can change. Test rotations away
+from the origin, because at the origin the two frames always agree.

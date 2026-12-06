@@ -1,0 +1,94 @@
+===== preview_io_demo.py  —  BEFORE (main)
+BEFORE      box at (0.0, 0.0, 0.0) | array Count 3 | first copy at (0.0, 0.0, 0.0)
+drag +5      box at (5.0, 0.0, 0.0)
+drag +3      box at (8.0, 0.0, 0.0)    <- should be (3,0,0)
+commit       box at (11.0, 0.0, 0.0)    <- should equal what was shown
+undo stack   ['Preview']
+after undo   box at (8.0, 0.0, 0.0)    <- should be back to (0,0,0)
+
+===== preview_io_demo.py  —  AFTER (cad-preview-fixes)
+BEFORE      box at (0.0, 0.0, 0.0) | array Count 3 | first copy at (0.0, 0.0, 0.0)
+drag +5      box at (5.0, 0.0, 0.0)
+drag +3      box at (3.0, 0.0, 0.0)    <- should be (3,0,0)
+commit       box at (3.0, 0.0, 0.0)    <- should equal what was shown
+undo stack   ['Preview']
+after undo   box at (0.0, 0.0, 0.0)    <- should be back to (0,0,0)
+
+===== array_demo.py  —  BEFORE (main)
+A. parameters in, placements out
+   3 copies, 20 apart                 Count=3  PlacementList=[(0.0, 0.0, 0.0), (20.0, 0.0, 0.0), (40.0, 0.0, 0.0)]  shape pieces=3
+B. move the BASE object -> array is downstream, rebuilds
+   box moved to x=100                 Count=3  PlacementList=[(100.0, 0.0, 0.0), (120.0, 0.0, 0.0), (140.0, 0.0, 0.0)]  shape pieces=3
+C. move the ARRAY itself -> placement-only shortcut, no rebuild
+   array moved to y=50                Count=3  PlacementList=[(0.0, 0.0, 0.0), (20.0, 0.0, 0.0), (40.0, 0.0, 0.0)]  shape pieces=3
+D. 'a computed zero is an answer': set NumberX = 0
+   NumberX=0 (should be Count=0, [])  Count=3  PlacementList=[(0.0, 0.0, 0.0), (20.0, 0.0, 0.0), (40.0, 0.0, 0.0)]  shape pieces=3
+E. move base AND array in the same recompute (what a preview of both does)
+   expected copies at x=100,120,140   Count=3  PlacementList=[(0.0, 0.0, 0.0), (20.0, 0.0, 0.0), (40.0, 0.0, 0.0)]  shape pieces=3
+
+===== array_demo.py  —  AFTER (cad-preview-fixes)
+A. parameters in, placements out
+   3 copies, 20 apart                 Count=3  PlacementList=[(0.0, 0.0, 0.0), (20.0, 0.0, 0.0), (40.0, 0.0, 0.0)]  shape pieces=3
+B. move the BASE object -> array is downstream, rebuilds
+   box moved to x=100                 Count=3  PlacementList=[(100.0, 0.0, 0.0), (120.0, 0.0, 0.0), (140.0, 0.0, 0.0)]  shape pieces=3
+C. move the ARRAY itself -> placement-only shortcut, no rebuild
+   array moved to y=50                Count=3  PlacementList=[(0.0, 0.0, 0.0), (20.0, 0.0, 0.0), (40.0, 0.0, 0.0)]  shape pieces=3
+D. 'a computed zero is an answer': set NumberX = 0
+   NumberX=0 (should be Count=0, [])  Count=0  PlacementList=[]  shape pieces=0
+E. move base AND array in the same recompute (what a preview of both does)
+   expected copies at x=100,120,140   Count=3  PlacementList=[(100.0, 0.0, 0.0), (120.0, 0.0, 0.0), (140.0, 0.0, 0.0)]  shape pieces=3
+
+===== array_cancel_demo.py  —  BEFORE (main)
+after cancel: array placement (0.0, 0.0, 0.0)  leftover note on array: ['Placement']
+later, user moves box to x=100 -> array copies at [(0.0, 0.0, 0.0), (20.0, 0.0, 0.0), (40.0, 0.0, 0.0)]  (should be 100,120,140)
+
+===== array_cancel_demo.py  —  AFTER (cad-preview-fixes)
+after cancel: array placement (0.0, 0.0, 0.0)  leftover note on array: None
+later, user moves box to x=100 -> array copies at [(100.0, 0.0, 0.0), (120.0, 0.0, 0.0), (140.0, 0.0, 0.0)]  (should be 100,120,140)
+
+===== scale_group_probe.py  —  BEFORE (main)
+move  copy of a group -> {'Group': ['Wire'], 'Group002': ['Wire002']} | new objects: ['Group002', 'Wire002']
+scale copy of a group -> {'Group': ['Wire'], 'Group002': ['Wire']} | new objects: ['Group002', 'Wire002']
+
+===== scale_group_probe.py  —  AFTER (cad-preview-fixes)
+move  copy of a group -> {'Group': ['Wire'], 'Group002': ['Wire002']} | new objects: ['Group002', 'Wire002']
+scale copy of a group -> {'Group': ['Wire'], 'Group002': ['Wire002']} | new objects: ['Group002', 'Wire002']
+
+===== polar_circ_probe.py  —  BEFORE (main)
+1. circular array, base OFF origin and turned: distance of each element from centre
+   base at origin        ring-1 distances: [900.0]
+   base at (1200,0,0)    ring-1 distances: [300.0, 950.401, 1652.466, 2048.437]
+   base at (1200,0,0)+30 ring-1 distances: [300.0, 950.401, 1652.466, 2048.437]
+2. polar NumberPolar=1, angle 180
+   -> ZeroDivisionError float division by zero
+3. zero cases
+   polar  NumberPolar=0  -> 1 elements
+   circ   NumberCircles=0 -> 1 elements
+   ortho with Base removed -> Count 3
+4. double move if the shortcut is simply removed: force rebuild of array after move([box, arr])
+   copies' world x: [200.0, 220.0, 240.0]  (user asked for +100: 100,120,140)
+
+===== polar_circ_probe.py  —  AFTER (cad-preview-fixes)
+1. circular array, base OFF origin and turned: distance of each element from centre
+   base at origin        ring-1 distances: [900.0]
+   base at (1200,0,0)    ring-1 distances: [300.0]
+   base at (1200,0,0)+30 ring-1 distances: [300.0]
+2. polar NumberPolar=1, angle 180
+   -> 1
+3. zero cases
+   polar  NumberPolar=0  -> 0 elements
+   circ   NumberCircles=0 -> 0 elements
+   ortho with Base removed -> Count 0
+4. double move if the shortcut is simply removed: force rebuild of array after move([box, arr])
+   copies' world x: [100.0, 120.0, 140.0]  (user asked for +100: 100,120,140)
+
+===== circ_center_probe.py  —  BEFORE (main)
+base (1200.0, 0.0, 0.0) center (0.0, 0.0, 0.0) | ring-1 dist from BASE: [900.0] | from CENTER: [300.0, 950.4, 1652.47, 2048.44]
+base (0.0, 0.0, 0.0) center (100.0, 0.0, 0.0) | ring-1 dist from BASE: [900.0, 940.9, 1026.89, 1090.96] | from CENTER: [1000.0]
+base (1200.0, 0.0, 0.0) center (1200.0, 0.0, 0.0) | ring-1 dist from BASE: [900.0, 1645.48, 2640.36, 3223.49] | from CENTER: [900.0, 1645.48, 2640.36, 3223.49]
+
+===== circ_center_probe.py  —  AFTER (cad-preview-fixes)
+base (1200.0, 0.0, 0.0) center (0.0, 0.0, 0.0) | ring-1 dist from BASE: [900.0, 1039.75, 1300.08, 1476.04] | from CENTER: [300.0]
+base (0.0, 0.0, 0.0) center (100.0, 0.0, 0.0) | ring-1 dist from BASE: [900.0, 940.9, 1026.89, 1090.96] | from CENTER: [1000.0]
+base (1200.0, 0.0, 0.0) center (1200.0, 0.0, 0.0) | ring-1 dist from BASE: [900.0] | from CENTER: [900.0]
+
