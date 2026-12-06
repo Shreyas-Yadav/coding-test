@@ -350,9 +350,11 @@ def circ_placements(base_placement, r_distance, tan_distance, axis, center,
         for ycount in range(0, n):
             npl = base_placement.copy()
             npl.translate(trans)
-            npl.rotate(npl.Rotation.inverted().multVec(center - trans),
-                       axis,
-                       ycount * angle)
+            # `center` and `axis` are global (as for a polar array, and as the
+            # Center property says), so the rotation composes on the left.
+            # Converting them into the element's own frame instead is only
+            # right while the base sits at the origin.
+            npl.rotate(center, axis, ycount * angle, comp=True)
             placements.append(npl)
 
     return placements

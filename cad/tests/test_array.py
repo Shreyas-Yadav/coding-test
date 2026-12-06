@@ -143,6 +143,34 @@ class TestCircularArray(unittest.TestCase):
         self.assertEqual((four.Count - 1) % 4, 0)
         self.assertLessEqual(four.Count, plain.Count)
 
+    def test_rings_are_centred_on_center_when_the_base_sits_there(self):
+        # Center is a point in the world (as for a polar array), not an offset
+        # from the base: frames only disagree away from the origin, so the base
+        # is moved and turned first.
+        self.rect.Placement = App.Placement(App.Vector(1200, 0, 0),
+                                            App.Rotation(App.Vector(0, 0, 1), 30))
+        self.doc.recompute()
+        a = make_circular_array(self.rect, r_distance=900, tan_distance=800,
+                                number=2, center=App.Vector(1200, 0, 0), doc=self.doc)
+        self.doc.recompute()
+        self.assertGreater(a.Count, 2)
+        for p in a.PlacementList[1:]:
+            self.assertAlmostEqual((p.Base - App.Vector(1200, 0, 0)).Length, 900, places=6)
+
+    def test_the_axis_is_read_in_global_coordinates_too(self):
+        # A base tipped onto its side must still be copied round the GLOBAL Z
+        # axis: every element stays in the base's z = 0 plane.
+        self.rect.Placement = App.Placement(App.Vector(1200, 0, 0),
+                                            App.Rotation(App.Vector(1, 0, 0), 90))
+        self.doc.recompute()
+        a = make_circular_array(self.rect, r_distance=900, tan_distance=800,
+                                number=2, center=App.Vector(1200, 0, 0), doc=self.doc)
+        self.doc.recompute()
+        for p in a.PlacementList:
+            self.assertAlmostEqual(p.Base.z, 0.0, places=6)
+            self.assertAlmostEqual((p.Base - App.Vector(1200, 0, 0)).Length,
+                                   0.0 if p is a.PlacementList[0] else 900, places=6)
+
     def test_a_ring_too_tight_to_hold_a_copy_is_skipped(self):
         a = make_circular_array(self.rect, r_distance=50, tan_distance=100000,
                                 number=3, doc=self.doc)
