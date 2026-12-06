@@ -299,6 +299,25 @@ open, the way picking a new tool ends the last one. And if Cancel finds that
 its transaction was used up by other code, it puts the original placements
 back by hand and rebuilds, so it still restores.
 
+For the second review's findings: circular rings are now built around the
+Center at exactly their stated radius, keeping the base's height along the
+axis, so the copy count always matches the real ring (B15, B24). When a base
+is shared and only some of its arrays are selected, the base moves (the
+unselected array needs it) and the selected arrays follow it, so nothing
+moves twice (B16). Scaling an array with its base now scales the whole
+arrangement, meaning sizes, spacing and centre, in global axes, however the
+array is placed. A copy points at the copied base. The two cases that can't
+be done correctly are refused with a clear error and change nothing: one base
+under arrays with different placements, and an uneven stretch of a polar or
+circular array (B17 to B20). To make the circular rings follow a scaled base,
+an even scale of a Wire now moves its placement and scales its points about
+it, instead of only rewriting its points. The shape ends up in the same place
+either way. The preview remembers what the undo history looked like when it
+opened. If other code has committed meanwhile, Commit records its own step,
+and Cancel only puts back objects that still show the preview, so it never
+erases other code's work (B21, B22). A replaced session says why when it's
+used again, and closed documents no longer keep a session registered (B23).
+
 ## Changes made
 
 The biggest change is the single height function in `pricing.js`, with
@@ -347,11 +366,11 @@ numbers by hand, for example the lobby is 40.8 ft × 30.8 ft = 1256.64 SF, and
 after halving the drawing scale it should be a quarter of that, 314.16 SF,
 which is what the fixed code now gives.
 
-For B, all 75 original tests still pass, and I added 42, in `test_preview.py`,
+For B, all 75 original tests still pass, and I added 56, in `test_preview.py`,
 `test_array.py` and `test_modification.py`. Their fixtures deliberately start
 away from the origin and already rotated, because that's where the frame bugs
-hide. 33 of the 42 fail on the original code
-(`evidence/cad/red-run-against-baseline.txt`). The 9 that pass are guards for
+hide. 45 of the 56 fail on the original code
+(`evidence/cad/red-run-against-baseline.txt`). The 11 that pass are guards for
 things that must keep working, for example "a zero move commits as one undo
 step that changes nothing". Some of the guards are a story of their own. The
 co-selected move tests passed on the original code only because the stale
@@ -402,17 +421,17 @@ and adhesive are calculated before the waste allowance is added, which may or
 may not be intended.
 
 In B, three things are left. The document has only one transaction slot. A
-second session now cancels the first, and Cancel survives other code using the
-slot. But a transaction that other code opens *before* a session starts is
-still taken over, and if other code commits during a session, the session's
-commit adds no undo step of its own. Fixing that properly needs a public "is a
-transaction open?" query or nested transactions in the kernel, and the kernel
-stand-in is out of scope. Scale has no preview, because a stretch can't be expressed as a
-placement and the session holds one placement. That's a design decision, not
-an hour's work. And when a circular array's base is away from its `Center`,
-the number of copies per ring is still worked out from `RadialDistance`
-rather than from the ring's real size. That's how the upstream code is
-designed, and I left it alone.
+second session cancels the first, and Commit and Cancel now cope with other
+code *committing* a transaction mid-session. But a transaction that other code
+opens and leaves open, either before a session starts or during it, can't be
+detected without a public "is a transaction open?" query, and the kernel
+stand-in is out of scope. In that case the two can still overwrite each
+other's snapshot. Scale has no preview, because a stretch can't be expressed
+as a placement and the session holds one placement. That's a design decision,
+not an hour's work. Finally, when a base is shared and only some of its arrays
+are selected, the selected arrays follow the base. That's exact for a move,
+but under a rotation an ortho array's spacing directions don't turn with it.
+That case is rare, and moving both instead would move the copies twice.
 
 ## Assumptions
 
@@ -433,12 +452,16 @@ argue the 0 in the file should be kept instead, so I'm flagging it.
 I also assumed the agent's `commit_measurement` takes height in feet, because
 its field is literally named `height_ft`.
 
-For B, three choices need confirming. When an array and its base are selected
-together, I move the array and leave the base, following the comment in
-`filter_objects`. A base selected on its own still moves, and the copies
-follow it. A circular array's `Center` and axis are points in the world, as
-they already were for the polar array. And a count of zero or less means no
-elements for every array type, with `Count = 0`.
+For B, these choices need confirming. When an array and its base are
+selected together, I move the array and leave the base, following the comment
+in `filter_objects`. If another, unselected array also uses that base, the
+base moves instead and the selected array follows it. A base selected on its
+own still moves, and the copies follow it. Scaling one base under arrays with
+different placements, or stretching a polar or circular array unevenly, is
+refused with an error rather than done wrongly. A circular array's `Center`
+and axis are points in the world, as they already were for the polar array,
+and its rings are measured from the Center, not from the base. And a count of
+zero or less means no elements for every array type, with `Count = 0`.
 
 One more choice was deliberate. Previewing an empty group and pressing Accept
 moves nothing, but it still adds one undo step. I left it that way because
@@ -458,7 +481,8 @@ the step only for empty groups would make that rule inconsistent.
 | B: preview replaces, commits exactly, cancels and undoes to the pre-session state, arrays included | High | Tested with off-origin rotated fixtures; tests failed on the original code |
 | B: arrays report what they show, including zero | High | Tested for all three array types |
 | B: moving an array and its base together should move the array only | Moderate | Follows the code's own comment, but the hidden suite may expect something else |
-| B: circular `Center` should be global | Moderate | Matches polar and the property's description; changes output for off-origin bases |
+| B: circular `Center` should be global, rings measured from it | Moderate | Matches polar and the property's description; changes output for off-origin bases |
+| B: scaling an array with its base scales the whole arrangement | High | Every corner of every copy checked against the scale, for all three array types and a turned array |
 
 ## AI and tools
 
@@ -498,6 +522,14 @@ that failed first. I didn't take its suggestion to refuse a second session
 with an error. A test that opens `begin_preview(a)` and `begin_preview([a])`
 back to back to compare them is perfectly reasonable, and it would crash, so
 the new session cancels the old one instead.
+
+A second review of the branch found ten more problems (B15 to B24), most of
+them in my own fixes. I took its findings but not always its suggested fixes.
+For the shared base (B16), it suggested keeping the base whenever another
+array uses it. That would have moved the selected array twice, so the
+selected array follows the base instead. For scaling, the first version of my
+fix passed every test except the circular one. That exposed the deeper cause:
+Scale rewrote a Wire's points without moving its anchor.
 
 Two of the reviewer's "minor" points turned out to matter once I checked
 them. The preview's `move(5)` quietly became "5 along X", where the normal
