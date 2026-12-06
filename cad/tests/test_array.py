@@ -199,5 +199,67 @@ class TestArrayFollowsItsInputs(unittest.TestCase):
         self.assertEqual(len(made), 2)
 
 
+class TestZeroElementArrays(unittest.TestCase):
+    """A computed zero is an answer: an array that derives no elements says so,
+    and its derived properties agree with the shape it shows."""
+
+    def setUp(self):
+        self.doc = App.newDocument("test")
+        App.ActiveDocument = self.doc
+        self.rect = make_rectangle(10, 5, doc=self.doc)
+        self.rect.Placement = App.Placement(App.Vector(100, 0, 0), App.Rotation())
+        self.doc.recompute()
+
+    def assertElements(self, arr, n):
+        self.assertEqual(arr.Count, n)
+        self.assertEqual(len(arr.PlacementList), n)
+        self.assertEqual(len(arr.Shape.Children), n)
+
+    def test_a_zero_count_in_any_direction_means_no_elements(self):
+        a = make_ortho_array(self.rect, n_x=3, n_y=1, n_z=1, doc=self.doc)
+        self.doc.recompute()
+        a.NumberX = 0
+        self.doc.recompute()
+        self.assertElements(a, 0)
+        a.NumberX = 2
+        self.doc.recompute()
+        self.assertElements(a, 2)
+
+    def test_an_array_with_no_base_has_no_elements(self):
+        a = make_ortho_array(self.rect, n_x=3, n_y=1, n_z=1, doc=self.doc)
+        self.doc.recompute()
+        a.Base = None
+        self.doc.recompute()
+        self.assertElements(a, 0)
+
+    def test_a_polar_array_of_zero_has_no_elements(self):
+        a = make_polar_array(self.rect, number=4, angle=360, doc=self.doc)
+        self.doc.recompute()
+        a.NumberPolar = 0
+        self.doc.recompute()
+        self.assertElements(a, 0)
+
+    def test_a_negative_number_is_treated_as_zero(self):
+        a = make_polar_array(self.rect, number=4, angle=360, doc=self.doc)
+        self.doc.recompute()
+        a.NumberPolar = -2
+        self.doc.recompute()
+        self.assertElements(a, 0)
+
+    def test_a_polar_array_of_one_over_a_partial_sweep_is_just_the_base(self):
+        a = make_polar_array(self.rect, number=1, angle=180, doc=self.doc)
+        self.doc.recompute()
+        self.assertElements(a, 1)
+        self.assertTrue(a.PlacementList[0].isSame(self.rect.Placement, 1e-9))
+
+    def test_a_circular_array_of_zero_circles_has_no_elements(self):
+        a = make_circular_array(self.rect, r_distance=50, tan_distance=25,
+                                number=3, doc=self.doc)
+        self.doc.recompute()
+        a.NumberCircles = 0
+        self.doc.recompute()
+        self.assertElements(a, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
