@@ -171,6 +171,35 @@ class TestCircularArray(unittest.TestCase):
             self.assertAlmostEqual((p.Base - App.Vector(1200, 0, 0)).Length,
                                    0.0 if p is a.PlacementList[0] else 900, places=6)
 
+    def test_every_ring_is_a_true_circle_round_center_wherever_the_base_is(self):
+        # Base away from Center (which is left at the origin): ring n must
+        # still be a circle of radius n * RadialDistance round Center, hold
+        # as many copies as fit at TangentialDistance, and never stack copies.
+        self.rect.Placement = App.Placement(App.Vector(100, 0, 7), App.Rotation())
+        self.doc.recompute()
+        a = make_circular_array(self.rect, r_distance=50, tan_distance=25,
+                                number=3, doc=self.doc)
+        self.doc.recompute()
+        rings = [p.Base for p in a.PlacementList[1:]]
+        radii = sorted({round(math.hypot(b.x, b.y), 6) for b in rings})
+        self.assertEqual(radii, [50.0, 100.0])
+        self.assertEqual(sum(1 for b in rings if round(math.hypot(b.x, b.y), 6) == 50), 12)
+        self.assertEqual(sum(1 for b in rings if round(math.hypot(b.x, b.y), 6) == 100), 25)
+        self.assertEqual(a.Count, 1 + 12 + 25)
+        keys = {(round(b.x, 6), round(b.y, 6)) for b in rings}
+        self.assertEqual(len(keys), len(rings), "copies stacked on one point")
+        for b in rings:
+            self.assertAlmostEqual(b.z, 7.0, places=9)
+
+    def test_a_zero_tangential_distance_adds_no_rings_instead_of_crashing(self):
+        a = make_circular_array(self.rect, r_distance=50, tan_distance=25,
+                                number=3, doc=self.doc)
+        self.doc.recompute()
+        a.TangentialDistance = 0
+        self.doc.recompute()
+        self.assertEqual(a.Count, 1)
+        self.assertEqual(len(a.Shape.Children), 1)
+
     def test_a_ring_too_tight_to_hold_a_copy_is_skipped(self):
         a = make_circular_array(self.rect, r_distance=50, tan_distance=100000,
                                 number=3, doc=self.doc)

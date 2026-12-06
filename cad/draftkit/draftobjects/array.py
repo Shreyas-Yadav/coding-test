@@ -320,10 +320,13 @@ def circ_placements(base_placement, r_distance, tan_distance, axis, center,
                     circle_number, symmetry):
     """The placements of a circular array.
 
-    Ring `n` sits `n * r_distance` from the centre and carries as many copies
+    Ring `n` is a circle of radius `n * r_distance` round `center` (a point in
+    global coordinates, through which `axis` passes) and carries as many copies
     as fit at `tan_distance` apart, rounded down to a whole multiple of
-    `symmetry`. The base is the first circle, so zero or fewer circles derive
-    no elements.
+    `symmetry`. Each copy keeps the base's orientation (turned with its place
+    on the ring) and the base's height along the axis. The base is the first
+    circle, so zero or fewer circles derive no elements; a ring that cannot
+    hold a copy (including a spacing of zero or less) is skipped.
     """
     if circle_number <= 0:
         return []
@@ -335,25 +338,31 @@ def circ_placements(base_placement, r_distance, tan_distance, axis, center,
         lead = (1, 0, 0)
 
     direction = axis.cross(App.Vector(lead)).normalize()
+    unit_axis = App.Vector(axis).normalize()
+    # keep the base's height along the axis, measured from the centre
+    height = App.Vector(unit_axis).multiply(base_placement.Base.sub(center).dot(unit_axis))
     placements = [base_placement.copy()]
 
     for xcount in range(1, circle_number):
         rc = xcount * r_distance
-        trans = App.Vector(direction).multiply(rc)
+        if rc <= 0 or tan_distance <= 0:
+            continue
         circumference = 2 * rc * math.pi
         n = math.floor(circumference / tan_distance)
         n = int(math.floor(n / symmetry) * symmetry)
-        if n == 0:
+        if n <= 0:
             continue
 
+        # The ring is measured from the CENTRE, not from wherever the base
+        # happens to be: measuring from the base made the real radius
+        # |base + offset - center|, which can be zero and stack every copy on
+        # one point while the copy count still assumed radius `rc`.
+        start = center.add(height).add(App.Vector(direction).multiply(rc))
         angle = 360.0 / n
         for ycount in range(0, n):
             npl = base_placement.copy()
-            npl.translate(trans)
-            # `center` and `axis` are global (as for a polar array, and as the
-            # Center property says), so the rotation composes on the left.
-            # Converting them into the element's own frame instead is only
-            # right while the base sits at the origin.
+            npl.Base = start
+            # `center` and `axis` are global, so the rotation composes on the left.
             npl.rotate(center, axis, ycount * angle, comp=True)
             placements.append(npl)
 
