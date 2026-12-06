@@ -9,19 +9,13 @@ the scale bugs. `a036273` makes old project files load with the same numbers
 as before. `f119f29` holds the fixes that came out of a code review of my own
 work.
 
-B was done on the branch `cad-preview-fixes`, one commit per step, each with
-its tests. `4602ccf` and `f661a3e` finish the preview session. `e64a422` makes
-the Array rebuild correctly and stops co-selected objects moving twice.
-`a70e91e` makes a zero-element array say Count 0. `732d548` fixes the circular
-array's centre. `1dda37c` fixes Scale. `821efbe` adds the evidence and this write-up,
-`70cb85a` fixes the two problems a final review of the branch found.
-`60f700c` makes the preview refuse inputs it would otherwise have to guess, and
-`cb10067` adds guard tests for every array type. A second code review of the
-branch then found ten more problems, fixed in `ce74815` (circular rings),
-`e56b393` (a base shared between arrays), `d3c4867` (scaling an array with
-its base), `a958370` (the preview's transaction edge cases) and `1d491e8`
-(follow-ups from a final check). The remaining commits refresh the evidence
-and this write-up.
+B is on the branch `cad-preview-fixes`, built in small steps, each with its
+tests. `4602ccf` and `f661a3e` finish the preview session. `e64a422`,
+`a70e91e` and `732d548` fix the arrays: rebuilding, zero counts and the
+circular centre. `1dda37c` fixes Scale. `70cb85a`, `60f700c`, `cb10067`,
+`ce74815`, `e56b393`, `d3c4867`, `a958370` and `1d491e8` hold the fixes that
+came out of reviewing my own work. The remaining commits are evidence and
+this write-up.
 
 ## Summary
 
@@ -40,16 +34,20 @@ I finished the feature, and along the way fixed several older bugs that made
 numbers wrong whenever a drawing's scale was changed. The test suite went
 from 98 tests to 143, and all of them pass.
 
-The CAD subsystem moves, rotates and scales objects, and it has "arrays":
+The CAD subsystem moves, rotates and scales objects. It also has arrays:
 objects that stamp copies of another object in a pattern and report how many
-copies there are and where. The feature lets the interactive tools show a move
-or rotation over a selection before committing it, with Accept and Cancel. I
-found the preview session half built. Dragging back and forth piled the moves
-on top of each other. Accepting applied the move a second time. Undo didn't go
-back far enough, and Cancel left arrays showing stale copies. Underneath that
-were older bugs in the arrays themselves, which reported wrong counts and
-wrong positions without crashing. B's suite went from 75 tests to 135, and all
-of them pass.
+copies there are and where. Those numbers are what parts get cut from.
+
+The feature I was asked to finish lets the interactive tools show a move or
+rotation over a selection before it's written into the document, with Accept
+and Cancel. I found it half built. Dragging back and forth piled the moves on
+top of each other, Accept applied the move a second time, Undo didn't go back
+far enough, and Cancel left arrays showing stale copies. Underneath were older
+bugs in the arrays themselves. They reported wrong counts and wrong positions
+without crashing, mostly in cases that only show up away from the origin.
+
+I finished the feature and fixed those bugs. B's suite went from 75 tests to
+135, and all of them pass.
 
 ## Findings
 
@@ -126,89 +124,62 @@ had stopped doing it (#17).
 
 ### Assessment B
 
-Every B bug below was reproduced with a script in `evidence/cad/` first.
-`evidence/cad/before-after.txt` shows each script's output on the original
-code and on the fixed code, side by side.
+Every B bug was reproduced with a script in `evidence/cad/` before I touched
+the code. `evidence/cad/before-after.txt` shows each script's output on the
+original code and on the fixed code, side by side.
 
 **The preview: moves piled up and got applied twice.** A drag sends a new
-"show it here" every time the mouse moves. The session applied each new move
-on top of where the object already was, instead of where it started. So
-dragging 5 to the right and then changing your mind to 3 left the box at 8
-(B1). Accept then applied the move one more time, so the box was committed at
-11 instead of the 8 the screen showed (B2). Undo restored the state just
-before Accept, which was the preview position, not the position before the
-session opened (B3).
+"show it here" every time the mouse moves. The session applied each one on
+top of where the object already was, not where it started. So dragging 5 to
+the right and then changing your mind to 3 left the box at 8 (B1). Accept
+then applied the move one more time and committed the box at 11, not the 8 on
+screen (B2). Undo went back only to the preview position, not to before the
+session opened (B3). Cancel put the positions back but never rebuilt the
+document, so an array built from a previewed box kept its preview-position
+copies (B4). Passing one group on its own also skipped the group handling the
+same group got inside a list (B5). And `preview.move(5)` quietly became
+"5 along X", where the normal Move refuses a bare number (B6).
 
-**Cancel left things behind.** Cancel put the placements back but never
-rebuilt the document. An array built from a previewed box kept showing copies
-in the preview position (B4). Cancel also left behind a small internal
-"what changed" note on each object, which the array uses to decide whether it
-can skip a rebuild. That note fooled a later, unrelated recompute (see B6).
-Separately, passing one group on its own skipped the group handling that the
-same group inside a list got, so the two behaved differently (B5).
+**Arrays trusted stale state.** An array skips its rebuild when only its own
+position changed, because the copies don't change relative to each other. It
+decides that from a small "what changed" note, and that note can't see the
+base object. So when the box and its array moved in the same rebuild, the
+array kept copies where the box used to be. A plain `move([box, array])`
+already did this, and so did a later rebuild after a cancelled preview, which
+left the note behind (B7).
 
-**Older array bugs.** These predate the feature. An array keeps a shortcut: if
-only its own position changed, it skips the rebuild, because the copies
-haven't changed relative to each other. But the note it checks can't see its
-base object. So when the box and its array moved in the same recompute, or
-after a cancelled preview left a stale note, the array kept copies where the
-box used to be (B6). A plain `move([box, array])` already triggered this,
-without any preview. An array asked for zero copies kept reporting its old
-count, because the code only published results "if there were any", and an
-empty list counts as false in Python (B7). Polar and circular arrays had the
-same problem in a different form. Asking for 0 still gave 1, a polar array of
-1 over a partial sweep crashed dividing by zero, and an array whose base was
-removed kept its old count (B8).
+**Zero quietly became something else.** An array asked for zero copies kept
+reporting its old count, because the code only published results "if there
+were any", and an empty list counts as false in Python (B8). Polar and
+circular arrays turned 0 into 1. A polar array of 1 copy over part of a circle
+crashed dividing by zero, a circular array with copy spacing 0 crashed the
+same way, and an array whose base was removed kept its old count (B9).
 
-**The circular array's centre (frames).** The circular array treated its
-`Center` as an offset from the base object, not as a point in the world, and
-it read its rotation axis in the base's own frame. Both are correct only when
-the base sits at the origin, which is exactly where every existing test put
-it. With the base at x=1200 and `Center` at x=1200, the ring went around
-x=2400 (B9).
+**The circular array's centre (frames).** The circular array read its
+`Center` as an offset from the base, not as a point in the world, and read its
+axis in the base's own frame. Both are right only when the base sits at the
+origin, which is exactly where every existing test put it. With the base and
+`Center` both at x=1200, the ring went around x=2400 (B10).
 
-**Scale.** Copying a group with Scale produced a new group that still held the
-original objects, with the copies left in no group. Move and Rotate get this
-right (B10). Scale also changed a group's own placement, which Move and Rotate
-leave alone, and it crashed on `scale(box, 2)` instead of giving a clear
-error.
+**Scale.** Copying a group with Scale made a new group that still held the
+original objects (B11). Scaling an array together with its base shifted the
+copies twice whenever the centre wasn't the origin. It also stretched a turned
+array along the wrong axes, kept the old spacing so bigger copies overlapped,
+and left a scaled copy pointing at the original base (B12). `scale(box, 2)`
+crashed instead of giving a clear error.
 
-**Bugs I found in my own fixes.** Fixing B6 exposed a hidden double move.
-Once the array rebuilt properly, `move([box, array], +100)` sent the copies
-+200, because the box moved them once and the array's own position moved them
-again. The stale state had been masking it (B11). A comment in the code
-states the intent: an array's base is one of its elements, so when both are
-selected, the array is what moves. I made the shared selection filter do
-that. Then, while working on Scale, I noticed that this same filter would stop
-`scale([box, array])` from resizing the box at all (B12). A scale can't be
-carried by the array's position, so Scale is exempt.
-
-**Bugs the final review found.** After all the steps, a fresh reviewer checked
-the whole branch and found two more. Scaling a base and its array together
-about a centre that isn't the origin still shifted the copies twice. The base
-was scaled about the centre, and then the array's own position was scaled as
-well. My test had used the origin as the centre, where the extra shift happens
-to be exactly zero (B13). And the document has only one transaction slot. So
-if other code used a transaction while a preview was open, or a second preview
-was opened on the same document, Cancel quietly restored nothing (B14).
-
-**Bugs a second review found.** I ran a second code review over the finished
-branch, and it found ten more problems, most of them in my own fixes.
-`evidence/cad/review-findings-before-after.txt` shows each one on the
-reviewed code and on the fixed code. The worst was in my circular-centre fix:
-with the base away from the Center, a ring could land on the Center itself
-and stack 25 copies on one point. The rings were still measured out from the
-base instead of from the Center (B15). My "move once" rule dropped a selected
-base even when another, unselected array also used it, so neither moved
-(B16). Scaling an array with its base had four problems. An uneven stretch of
-a turned array went along the wrong axes (B17). The copies grew but kept
-their old spacing, so they overlapped (B18). One base under two differently
-placed arrays couldn't be right for both (B19). And a scaled copy still
-pointed at the original base (B20). In the preview, a commit after other
-code had committed a transaction left no undo step of its own (B21). Cancel's
-safety net could erase a move that other code had committed (B22). And a
-replaced session failed later with no explanation (B23). Separately, a
-circular array with copy spacing 0 crashed dividing by zero (B24).
+**Bugs in my own fixes, found by review.** I reviewed my own work several
+times, and each round found real bugs. Fixing B7 uncovered a hidden double
+move: once the array rebuilt properly, moving a box and its array together
+sent the copies twice as far. The stale state had been hiding it (B13). My
+first circular fix measured the rings from the base instead of from the
+Center, so with the base off-centre a ring could collapse onto one point and
+stack 25 copies there (B14). My selection rule ignored the case where two
+arrays share one base (B15). My first preview design trusted the document's
+single transaction slot. If other code used that slot during a preview,
+Commit lost its undo step and Cancel either restored nothing or erased the
+other code's work (B16). And my first scale fix refused the ordinary
+flat-drawing factor (2,2,1) on polar and circular arrays (B17).
 
 ## Root causes
 
@@ -234,13 +205,14 @@ similar, because it's also "wrong after a scale change", but it has nothing to
 do with the cache. It's a mix-up between two units, PDF points and screen
 pixels.
 
-In B, the preview bugs (B1 to B3) come from one mistake: computing each new
-state from the *current* state instead of from the original, and writing the
-same change again at commit time. The array bugs (B4, B6) come from trusting
-derived state, the copies and the "what changed" note, after an input changed
-without a full rebuild. B7 and B8 are the same "zero means nothing" family as
-A's height bug, written as `if placements:` instead of `||`. B9 is the
-global-vs-own-frame trap the brief warns about. It hid because every test
+In B, the preview bugs (B1 to B4) come from one mistake: working out each new
+state from the *current* state instead of from the original, and then writing
+the same change again at commit time. The array bugs (B7, B13) come from
+trusting derived state, the copies and the "what changed" note, after an input
+changed without a full rebuild. B8 and B9 are the same "zero means nothing"
+family as A's height bug, written as `if placements:` instead of `||`. B10,
+B12 and B14 are the frame trap the brief warns about: two readings of "where"
+that agree at the origin and nowhere else. They hid because every test
 started at the origin.
 
 ## Feature implementation
@@ -272,57 +244,38 @@ and I didn't add a file version number (see Unresolved).
 
 **Assessment B: previewable placement**
 
-The session now opens one document transaction when it starts, so it holds a
-snapshot of the document exactly as it was. Every new transform is applied to
-the original placements, so a new one replaces the last. Commit writes
+A preview session opens one document transaction when it starts, so it holds
+a snapshot of the document exactly as it was. Every new transform is applied
+to the original positions, so a new one replaces the last. Commit writes
 nothing: the document already shows the transform, so closing the transaction
-keeps exactly that, as one undo step, and undo restores the snapshot. Cancel
-aborts the transaction. That restores every property of every object,
-including downstream arrays' counts and copies, so no rebuild is needed. The
-snapshot doesn't cover the "what changed" notes, because they live on the
-object's Python helper rather than in a property. So Cancel clears them for
-the previewed objects and everything downstream, found with the existing
-`dependents_of` helper. A single object, a list and a group all go through the
-same path, and a group's own position is never moved, matching `move()`.
+keeps exactly that as one undo step, and undo restores the snapshot. Cancel
+aborts the transaction, which restores every property of every object,
+including downstream arrays' counts and copies. The snapshot doesn't cover
+the "what changed" notes, which live on each object's Python helper rather
+than in a property. So Cancel clears them for the previewed objects and
+everything downstream.
 
-This had to reach the Array and the shared selection filter as well as the
-session. The brief requires downstream arrays to be right after a commit or a
-cancel, and that was impossible while the array could skip a needed rebuild.
-I removed the shortcut from the Array only. A Wire keeps it, because nothing
-sits upstream of a Wire. Rebuilding gives the same answer whenever the
-shortcut would have been right.
+The session also survives the document's single transaction slot being used
+by other code. It remembers what the undo history looked like when it opened.
+If other code has committed in the meantime, Commit records its own step, and
+Cancel only puts back objects that still show the preview, so it never erases
+someone else's change. Opening a second session cancels the first, the way
+picking a new tool ends the last one. The first session says so if it's used
+again.
 
-For B13, when an array and its base are scaled together, only the base is
-scaled, and the centre is read in the array's frame, because the base's own
-copy is drawn through the array's position. The array's position is left
-alone. For B14, opening a new session on a document cancels the one already
-open, the way picking a new tool ends the last one. And if Cancel finds that
-its transaction was used up by other code, it puts the original placements
-back by hand and rebuilds, so it still restores.
+A single object, a list and a group all go through the same path, and a
+group's own position is never moved, matching Move. Moves and rotations are
+checked the way Move and Rotate check them.
 
-For the second review's findings: circular rings are now built around the
-Center at exactly their stated radius, keeping the base's height along the
-axis, so the copy count always matches the real ring (B15, B24). When a base
-is shared and only some of its arrays are selected, the base moves (the
-unselected array needs it) and the selected arrays follow it, so nothing
-moves twice (B16). Scaling an array with its base now scales the whole
-arrangement, meaning sizes, spacing and centre, in global axes, however the
-array is placed. A copy points at the copied base. The two cases that can't
-be done correctly are refused with a clear error and change nothing: one base
-under arrays with different placements, and a polar or circular array
-stretched unevenly *across its own plane* (B17 to B20). A flat-drawing factor
-like (2,2,1) is even across the plane of an array that turns around Z, so
-it's allowed. To make circular rings follow a scaled base, a base scaled
-together with its array has its placement moved and its points scaled about
-that anchor. The shape ends up in the same place, but the array sees where the
-base went. A wire scaled on its own still just has its points rewritten, as
-before. One more case came out of a final check: an array built on another
-array, whose shared base has to move, was moving itself as well as following
-its base. Now anything built on something that moves just follows it. The preview remembers what the undo history looked like when it
-opened. If other code has committed meanwhile, Commit records its own step,
-and Cancel only puts back objects that still show the preview, so it never
-erases other code's work (B21, B22). A replaced session says why when it's
-used again, and closed documents no longer keep a session registered (B23).
+The change had to reach beyond the session. The brief requires downstream
+arrays to be right after Commit or Cancel, and that was impossible while the
+array could skip a needed rebuild, so the array now always rebuilds. A Wire
+keeps its shortcut, because nothing sits upstream of a Wire. The shared
+selection filter had to decide what moves when an array and its base are both
+selected, otherwise every copy moves twice. Following the comment already in
+that filter, the array moves and its base stays. If another, unselected array
+also uses the base, the base moves instead and the selected arrays follow it.
+Anything built on something that moves just follows it.
 
 ## Changes made
 
@@ -341,12 +294,19 @@ made unmeasured shapes say "not measured yet" instead of "0 SF", stopped
 misspelled labels from deleting walls, and made duplicates move as a whole
 instead of getting squashed.
 
-In B, the main changes are in `draftfunctions/preview.py` (the session),
-`draftobjects/array.py` (no shortcut, zero cases, global centre),
-`draftobjects/draftlink.py` (always publish Count, even 0),
-`draftutils/utils.py` (drop an array's base when the array is selected too,
-except for copy and scale) and `draftfunctions/scale.py` (groups and input
-checks). I didn't touch the kernel stand-ins, `FreeCAD.py` and `Part.py`.
+In B, the session is in `draftfunctions/preview.py` and the selection rule is
+in `draftutils/utils.py`. The rest are fixes I wasn't asked for, but they
+produced wrong numbers. In `draftobjects/array.py` and `draftlink.py`, arrays
+always rebuild, always publish their count (even 0), handle 0, 1 and zero
+spacing without crashing, and build circular rings around the Center at
+exactly their stated radius. In `draftfunctions/scale.py`, a copied group
+holds the copies, inputs are checked, and scaling an array together with its
+base scales the whole arrangement: sizes, spacing and centre, along the world
+axes, however the array is placed. Two requests can't be done correctly and
+are now refused with a clear error, and nothing changes: one base under arrays
+with different positions, and a polar or circular array stretched unevenly
+across its own plane. I didn't touch the kernel stand-ins, `FreeCAD.py` and
+`Part.py`.
 
 ## Verification
 
@@ -372,19 +332,22 @@ numbers by hand, for example the lobby is 40.8 ft × 30.8 ft = 1256.64 SF, and
 after halving the drawing scale it should be a quarter of that, 314.16 SF,
 which is what the fixed code now gives.
 
-For B, all 75 original tests still pass, and I added 60, in `test_preview.py`,
-`test_array.py` and `test_modification.py`. Their fixtures deliberately start
-away from the origin and already rotated, because that's where the frame bugs
-hide. 47 of the 60 fail on the original code
-(`evidence/cad/red-run-against-baseline.txt`). The 13 that pass are guards for
-things that must keep working, for example "a zero move commits as one undo
-step that changes nothing". Some of the guards are a story of their own. The
-co-selected move tests passed on the original code only because the stale
-array happened to hide the double move. I watched them go red once the
-shortcut was removed, and green again after the filter fix. I didn't render
-any UI, because there isn't one here. The screen only draws what's in the
-document, and every rule in the brief is a rule about the document's data, so
-the tests act as the user and check that data.
+For B, all 75 original tests still pass. I added 60 tests in
+`test_preview.py`, `test_array.py` and `test_modification.py`, and each name
+states a rule, for example "what is committed is exactly what was shown".
+Their fixtures deliberately start away from the origin and already rotated,
+because that's where the frame bugs hide. 47 of the 60 fail on the original
+code (`evidence/cad/red-run-against-baseline.txt`). The 13 that pass are
+guards for things that must keep working, like "a zero move commits as one
+undo step that changes nothing". The scale tests check every corner of every
+copy against where the scale should send it.
+
+Beyond the tests, `evidence/cad/before-after.txt` shows the wrong numbers on
+the original code and the right ones after. `review_findings_probe.py` does
+the same for the bugs my reviews found. I didn't render any UI, because there
+isn't one here. The screen only draws what's in the document, and every rule
+in the brief is a rule about the document's data, so the tests act as the
+user and check that data.
 
 ## Regressions considered
 
@@ -399,14 +362,16 @@ first version made the agent's "add measurement" command reject a height on
 non-walls, which would have broken any assistant that always sends one. The
 code review caught it, and it's back to accepting and ignoring it.
 
-In B, the risky changes were the ones that reach beyond the preview. Removing
-the array shortcut could have changed results, but it only adds rebuilds, and
-a rebuild from the same inputs gives the same copies. The selection filter
-change affects Move, Rotate, Scale and the preview, so I tested each one with
-a co-selected base, and that's how I caught B12 before it shipped. The
-circular-centre fix does change visible output whenever the base is
-off-origin and `Center` is left at its default. The demo scene's `rings`
-array is one such case. That's intended, and it was agreed before the change.
+In B, the risky changes were the ones that reach beyond the preview.
+Removing the array shortcut only adds rebuilds, and a rebuild from the same
+inputs gives the same copies. The selection rule affects Move, Rotate, Scale
+and the preview, so I tested each with a co-selected base. That's how I
+caught a version that stopped Scale resizing the base at all. A wire scaled
+on its own behaves exactly as before. Two changes are visible on purpose.
+Circular output changes whenever the base isn't at the Center; the demo
+scene's `rings` array now sits at radius 900 around the origin. And Scale now
+refuses the two impossible requests above, where before it quietly produced
+wrong shapes.
 
 ## Unresolved
 
@@ -426,20 +391,17 @@ project's units, which might be metres. And supporting materials like paint
 and adhesive are calculated before the waste allowance is added, which may or
 may not be intended.
 
-In B, three things are left. The document has only one transaction slot. A
-second session cancels the first, and Commit and Cancel now cope with other
-code *committing* a transaction mid-session. But a transaction that other code
-opens and leaves open, either before a session starts or during it, can't be
-detected without a public "is a transaction open?" query, and the kernel
-stand-in is out of scope. In that case the two can still overwrite each
-other's snapshot. Also, if other code committed during a session, undoing
-past that other code's entry brings back the snapshot it took, which was
-taken mid-preview. Scale has no preview, because a stretch can't be expressed
-as a placement and the session holds one placement. That's a design decision,
-not an hour's work. Finally, when a base is shared and only some of its arrays
-are selected, the selected arrays follow the base. That's exact for a move,
-but under a rotation an ortho array's spacing directions don't turn with it.
-That case is rare, and moving both instead would move the copies twice.
+In B, three things are left. If other code opens a transaction and leaves it
+open, before or during a preview, the two can overwrite each other's
+snapshot. Spotting that needs a public "is a transaction open?" query, and the
+kernel stand-in is out of scope. The same root cause means that undoing past
+another tool's step committed mid-preview brings back a mid-preview
+snapshot. Scale has no preview, because a stretch can't be expressed as a
+position plus rotation, which is all the session holds. That's a design
+decision, not an hour's work. And when a base is shared and only some of its
+arrays are selected, the selected arrays follow the base. That's exact for a
+move, but under a rotation a grid array's spacing directions don't turn with
+it. It's a rare case, and moving both instead would move the copies twice.
 
 ## Assumptions
 
@@ -460,22 +422,15 @@ argue the 0 in the file should be kept instead, so I'm flagging it.
 I also assumed the agent's `commit_measurement` takes height in feet, because
 its field is literally named `height_ft`.
 
-For B, these choices need confirming. When an array and its base are
-selected together, I move the array and leave the base, following the comment
-in `filter_objects`. If another, unselected array also uses that base, the
-base moves instead and the selected array follows it. A base selected on its
-own still moves, and the copies follow it. Scaling one base under arrays with
-different placements, or stretching a polar or circular array unevenly
-across its plane, is refused with an error rather than done wrongly. A circular array's `Center`
-and axis are points in the world, as they already were for the polar array,
-and its rings are measured from the Center, not from the base. And a count of
-zero or less means no elements for every array type, with `Count = 0`.
-
-One more choice was deliberate. Previewing an empty group and pressing Accept
-moves nothing, but it still adds one undo step. I left it that way because
-the brief says "a zero transformation is a transformation", and accepting a
-move of zero already adds exactly one undo step (a test pins that). Skipping
-the step only for empty groups would make that rule inconsistent.
+For B, these choices need confirming. When an array and its base are both
+selected, the array moves and the base stays, unless an unselected array also
+uses that base. A circular array's `Center` and axis are points in the world,
+as they already were for the polar array, and its rings are measured from the
+Center. A count of zero or less means no elements, with `Count = 0`, for every
+array type. Impossible scale requests are refused rather than done wrongly.
+And previewing an empty group still adds one undo step on Accept, because the
+brief says "a zero transformation is a transformation", and a move of zero
+already adds one.
 
 ## Confidence
 
@@ -486,11 +441,12 @@ the step only for empty groups would make that rule inconsistent.
 | Scale changes give correct numbers | High | Tests plus hand calculations |
 | Removing the shortcut won't feel slow | Moderate | Fast on my machine; not tested on slow hardware |
 | Recalculating old 0 SF walls is what the business wants | Moderate | Matches the old behaviour, but the brief can be read either way |
-| B: preview replaces, commits exactly, cancels and undoes to the pre-session state, arrays included | High | Tested with off-origin rotated fixtures; tests failed on the original code |
+| B: preview replaces, commits exactly, cancels and undoes to the pre-session state, arrays included | High | Tested with off-origin, rotated fixtures; the tests fail on the original code |
 | B: arrays report what they show, including zero | High | Tested for all three array types |
-| B: moving an array and its base together should move the array only | Moderate | Follows the code's own comment, but the hidden suite may expect something else |
-| B: circular `Center` should be global, rings measured from it | Moderate | Matches polar and the property's description; changes output for off-origin bases |
-| B: scaling an array with its base scales the whole arrangement | High | Every corner of every copy checked against the scale, for all three array types and a turned array |
+| B: scaling an array with its base scales the whole arrangement | High | Every corner of every copy checked, for all three types and a turned array |
+| B: when an array and its base are both selected, the array should move | Moderate | Follows the code's own comment, but the hidden suite may expect otherwise |
+| B: circular `Center` is a world point and rings are measured from it | Moderate | Matches polar and the property's description; changes output for off-centre bases |
+| B: the preview survives other code using the transaction | Moderate | Committed transactions handled and tested; transactions left open can't be detected |
 
 ## AI and tools
 
@@ -516,36 +472,27 @@ I verified every claim by running it myself: tests that failed before each fix
 and passed after, scripts run on both versions of the code, and hand
 calculations of the demo numbers.
 
-For B I worked the same way. Claude read the code, wrote probe scripts that
-printed the wrong numbers, explained each bug back to me until I could explain
-it myself, and then fixed one step at a time with tests first. A second model
-reviewed the plan before any code changed, and it caught B11 in advance. It
-pointed out that fixing the array shortcut alone would send co-selected
-copies twice as far. I rejected wiring in the unused `is_modification_allowed`
-helper, which it raised as an option, because that would forbid moving an
-array's base, and the brief requires that to work. The test suite caught B12,
-a regression in my own filter change, before it was committed. A fresh
-reviewer on the finished branch found B13 and B14. I fixed both, with tests
-that failed first. I didn't take its suggestion to refuse a second session
-with an error. A test that opens `begin_preview(a)` and `begin_preview([a])`
-back to back to compare them is perfectly reasonable, and it would crash, so
-the new session cancels the old one instead.
+For B I worked the same way. Claude read the code and wrote probe scripts
+that printed the wrong numbers. It explained each bug back to me until I
+could explain it myself, then fixed one step at a time with tests first.
 
-A second review of the branch found ten more problems (B15 to B24), most of
-them in my own fixes. I took its findings but not always its suggested fixes.
-For the shared base (B16), it suggested keeping the base whenever another
-array uses it. That would have moved the selected array twice, so the
-selected array follows the base instead. For scaling, the first version of my
-fix passed every test except the circular one. That exposed the deeper cause:
-Scale rewrote a Wire's points without moving its anchor.
+The checking paid off again. A second model reviewed the plan before any code
+changed, and it predicted the double move (B13): fixing the array shortcut on
+its own would send co-selected copies twice as far. Code reviews of the
+finished branch found the circular stacking (B14), the shared base (B15) and
+the transaction problems (B16). A last check before reporting caught the
+refused flat-drawing factor (B17). Two "minor" review points turned out to
+matter once I tested them: `move(5)` being guessed as "5 along X" (B6), and
+missing tests for polar and circular arrays during a preview.
 
-Two of the reviewer's "minor" points turned out to matter once I checked
-them. The preview's `move(5)` quietly became "5 along X", where the normal
-`move()` refuses a bare number. That's the brief's "quietly substituted"
-defect, so the preview now checks its inputs the same way. And no test
-covered polar and circular arrays during a preview, or the shape's actual
-corners after a cancel. Those guard tests now exist, for all three array
-types, and they fail on the original code.
+I also turned down suggestions. I didn't wire in the unused
+`is_modification_allowed` helper, because it would forbid moving an array's
+base, and the brief requires that to work. I didn't make a second preview
+session raise an error. A test that opens `begin_preview(a)` and
+`begin_preview([a])` back to back to compare them is reasonable, and it would
+crash. For the shared base, the reviewer suggested always keeping it. That
+would have moved the selected array twice, so the selected array follows the
+base instead.
 
 ## Anything else
 
@@ -560,8 +507,8 @@ Questions I'd ask the team: is the old-file rule right, should paint and
 adhesive include the waste allowance, and should all agent commands use the
 same height units?
 
-For B, two rules would have prevented most of the bugs. Compute a preview from
-the originals, and let the transaction, not hand-written code, decide what
-"put it back" means. And never let an object skip a rebuild based on its own
-change notes when something upstream of it can change. Test rotations away
-from the origin, because at the origin the two frames always agree.
+For B, three rules would have prevented most of the bugs. Work out a preview
+from the originals, and let the transaction, not hand-written code, decide
+what "put it back" means. Never let an object skip a rebuild based on its own
+change notes when something upstream of it can change. And test away from the
+origin, because at the origin the two frames always agree.
