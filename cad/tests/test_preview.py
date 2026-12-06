@@ -192,5 +192,49 @@ class TestPreviewContracts(unittest.TestCase):
         self.assertSameAsBefore()
 
 
+class TestPreviewSelection(unittest.TestCase):
+    """One object behaves exactly like a set of one, including a group."""
+
+    def setUp(self):
+        self.doc = App.newDocument("test")
+        App.ActiveDocument = self.doc
+        self.a = make_rectangle(10, 5, doc=self.doc)
+        self.b = make_rectangle(4, 4, doc=self.doc)
+        self.b.Placement = App.Placement(V(0, 50, 0), App.Rotation())
+        self.g = self.doc.addObject("App::DocumentObjectGroup", "Group")
+        self.g.addObject(self.a)
+        self.g.addObject(self.b)
+        self.g.Placement = App.Placement(V(7, 0, 0), App.Rotation())
+        self.doc.recompute()
+
+    def test_a_group_alone_and_a_group_in_a_list_preview_the_same_objects(self):
+        alone = begin_preview(self.g)
+        alone_objs = list(alone.objects)
+        alone.cancel()
+        listed = begin_preview([self.g])
+        self.assertEqual(alone_objs, listed.objects)
+        listed.cancel()
+
+    def test_a_group_alone_and_in_a_list_end_in_the_same_placements(self):
+        results = []
+        for sel in (self.g, [self.g]):
+            s = begin_preview(sel).move(V(10, 0, 0))
+            results.append({n: App.Placement(p) for n, p in s.placements().items()})
+            s.cancel()
+        self.assertEqual(results[0].keys(), results[1].keys())
+        for name in results[0]:
+            self.assertTrue(results[0][name].isSame(results[1][name], 0.0))
+
+    def test_previewing_a_group_moves_its_contents_not_the_group_itself(self):
+        begin_preview(self.g).move(V(10, 0, 0)).commit()
+        self.assertTrue(self.a.Placement.Base.isEqual(V(10, 0, 0), 1e-9))
+        self.assertTrue(self.b.Placement.Base.isEqual(V(10, 50, 0), 1e-9))
+        self.assertTrue(self.g.Placement.Base.isEqual(V(7, 0, 0), 1e-9))
+
+    def test_an_object_listed_twice_is_transformed_once(self):
+        begin_preview([self.a, self.a]).move(V(5, 0, 0)).commit()
+        self.assertTrue(self.a.Placement.Base.isEqual(V(5, 0, 0), 1e-9))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -41,10 +41,11 @@ class PreviewSession:
     """A transformation shown over a set of objects before it is committed."""
 
     def __init__(self, objects, label="Preview"):
-        if isinstance(objects, list):
-            self.objects = utils.filter_objects(utils.get_group_contents(objects))
-        else:
-            self.objects = [objects]
+        # One object and a list holding it take the same path, so a group
+        # passed on its own is expanded exactly as a group inside a list is.
+        if not isinstance(objects, list):
+            objects = [objects]
+        self.objects = utils.filter_objects(utils.get_group_contents(objects))
 
         if not self.objects:
             raise ValueError("A preview needs at least one object.")
@@ -75,6 +76,9 @@ class PreviewSession:
         self._check_active()
         self.transform = App.Placement(placement)
         for obj in self.objects:
+            # A group's contents move; the group itself does not, as in move().
+            if obj.isDerivedFrom("App::DocumentObjectGroup"):
+                continue
             obj.Placement = self.transform * self._originals[obj.Name]
         self.document.recompute()
         return self
