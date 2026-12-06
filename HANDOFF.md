@@ -14,7 +14,9 @@ its tests. `4602ccf` and `f661a3e` finish the preview session. `e64a422` makes
 the Array rebuild correctly and stops co-selected objects moving twice.
 `a70e91e` makes a zero-element array say Count 0. `732d548` fixes the circular
 array's centre. `1dda37c` fixes Scale. `821efbe` adds the evidence and this write-up,
-and `70cb85a` fixes the two problems a final review of the branch found.
+`70cb85a` fixes the two problems a final review of the branch found.
+`60f700c` makes the preview refuse inputs it would otherwise have to guess, and
+the last commit adds guard tests for every array type.
 
 ## Summary
 
@@ -41,7 +43,7 @@ found the preview session half built. Dragging back and forth piled the moves
 on top of each other. Accepting applied the move a second time. Undo didn't go
 back far enough, and Cancel left arrays showing stale copies. Underneath that
 were older bugs in the arrays themselves, which reported wrong counts and
-wrong positions without crashing. B's suite went from 75 tests to 110, and all
+wrong positions without crashing. B's suite went from 75 tests to 117, and all
 of them pass.
 
 ## Findings
@@ -323,11 +325,11 @@ numbers by hand, for example the lobby is 40.8 ft × 30.8 ft = 1256.64 SF, and
 after halving the drawing scale it should be a quarter of that, 314.16 SF,
 which is what the fixed code now gives.
 
-For B, all 75 original tests still pass, and I added 35, in `test_preview.py`,
+For B, all 75 original tests still pass, and I added 42, in `test_preview.py`,
 `test_array.py` and `test_modification.py`. Their fixtures deliberately start
 away from the origin and already rotated, because that's where the frame bugs
-hide. 27 of the 35 fail on the original code
-(`evidence/cad/red-run-against-baseline.txt`). The 8 that pass are guards for
+hide. 33 of the 42 fail on the original code
+(`evidence/cad/red-run-against-baseline.txt`). The 9 that pass are guards for
 things that must keep working, for example "a zero move commits as one undo
 step that changes nothing". Some of the guards are a story of their own. The
 co-selected move tests passed on the original code only because the stale
@@ -416,6 +418,12 @@ follow it. A circular array's `Center` and axis are points in the world, as
 they already were for the polar array. And a count of zero or less means no
 elements for every array type, with `Count = 0`.
 
+One more choice was deliberate. Previewing an empty group and pressing Accept
+moves nothing, but it still adds one undo step. I left it that way because
+the brief says "a zero transformation is a transformation", and accepting a
+move of zero already adds exactly one undo step (a test pins that). Skipping
+the step only for empty groups would make that rule inconsistent.
+
 ## Confidence
 
 | Claim | Confidence | Why |
@@ -468,6 +476,14 @@ that failed first. I didn't take its suggestion to refuse a second session
 with an error. A test that opens `begin_preview(a)` and `begin_preview([a])`
 back to back to compare them is perfectly reasonable, and it would crash, so
 the new session cancels the old one instead.
+
+Two of the reviewer's "minor" points turned out to matter once I checked
+them. The preview's `move(5)` quietly became "5 along X", where the normal
+`move()` refuses a bare number. That's the brief's "quietly substituted"
+defect, so the preview now checks its inputs the same way. And no test
+covered polar and circular arrays during a preview, or the shape's actual
+corners after a cancel. Those guard tests now exist, for all three array
+types, and they fail on the original code.
 
 ## Anything else
 

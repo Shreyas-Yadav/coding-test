@@ -12,8 +12,9 @@ import FreeCAD as App
 
 from draftfunctions.preview import PreviewSession, begin_preview
 from draftmake.make_wire import make_rectangle
-from draftmake.make_array import make_ortho_array
+from draftmake.make_array import make_ortho_array, make_polar_array, make_circular_array
 from draftutils import gui_utils
+from draftfunctions.rotate import rotate as rotate_now
 
 
 class TestPreviewSession(unittest.TestCase):
@@ -317,6 +318,75 @@ class TestPreviewDownstream(unittest.TestCase):
         xs = sorted(round(self.arr.Placement.multVec(p.Base).x, 6)
                     for p in self.arr.PlacementList)
         self.assertEqual(xs, [100, 120, 140])
+
+
+def _pts(shape):
+    return [p for p in shape.Points]
+
+
+class TestPreviewDownstreamOfEveryArrayKind(unittest.TestCase):
+    """Every kind of array downstream of a previewed base is right after a
+    commit, a cancel and an undo -- with the base away from the origin and
+    already turned, and checked down to the shape's actual corners."""
+
+    MAKERS = {
+        "ortho": lambda b, d: make_ortho_array(b, v_x=V(20, 0, 0), v_y=V(0, 20, 0),
+                                               n_x=3, n_y=2, n_z=1, doc=d),
+        "polar": lambda b, d: make_polar_array(b, number=5, angle=360,
+                                               center=V(-10, 5, 0), doc=d),
+        "circular": lambda b, d: make_circular_array(b, r_distance=40, tan_distance=30,
+                                                     number=3, center=V(30, 20, 0), doc=d),
+    }
+
+    def build(self, kind):
+        doc = App.newDocument("test")
+        App.ActiveDocument = doc
+        base = make_rectangle(10, 5, doc=doc)
+        base.Placement = App.Placement(V(30, 20, 0), App.Rotation(Z, 30))
+        arr = self.MAKERS[kind](base, doc)
+        doc.recompute()
+        return doc, base, arr
+
+    def assertArraysMatch(self, got, want, tol):
+        self.assertEqual(got.Count, want.Count)
+        for g, w in zip(got.PlacementList, want.PlacementList):
+            self.assertTrue(g.isSame(w, tol), f"{g} != {w}")
+        gp, wp = _pts(got.Shape), _pts(want.Shape)
+        self.assertEqual(len(gp), len(wp))
+        for g, w in zip(gp, wp):
+            self.assertTrue(g.isEqual(w, tol), f"{g} != {w}")
+
+    def test_a_committed_preview_leaves_the_array_as_a_direct_rotate_would(self):
+        for kind in self.MAKERS:
+            with self.subTest(kind=kind):
+                doc, base, arr = self.build(kind)
+                begin_preview([base]).rotate(37, V(-40, 15, 0), Z).commit()
+                _, ref_base, ref = self.build(kind)
+                rotate_now(ref_base, 37, V(-40, 15, 0), Z)
+                ref.Document.recompute()
+                self.assertArraysMatch(arr, ref, 1e-9)
+
+    def test_cancel_restores_the_arrays_shape_corner_for_corner(self):
+        for kind in self.MAKERS:
+            with self.subTest(kind=kind):
+                doc, base, arr = self.build(kind)
+                before = _pts(arr.Shape)
+                s = begin_preview([base])
+                s.rotate(37, V(-40, 15, 0), Z)
+                s.cancel()
+                after = _pts(arr.Shape)
+                self.assertEqual(len(after), len(before))
+                for g, w in zip(after, before):
+                    self.assertTrue(g.isEqual(w, 0.0), f"{g} != {w}")
+
+    def test_undoing_a_committed_preview_restores_the_array_exactly(self):
+        for kind in self.MAKERS:
+            with self.subTest(kind=kind):
+                doc, base, arr = self.build(kind)
+                _, _, ref = self.build(kind)
+                begin_preview([base]).rotate(37, V(-40, 15, 0), Z).commit()
+                self.assertTrue(doc.undo())
+                self.assertArraysMatch(arr, ref, 0.0)
 
 
 if __name__ == "__main__":
