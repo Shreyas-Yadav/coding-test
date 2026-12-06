@@ -255,6 +255,30 @@ class TestArrayFollowsItsInputs(unittest.TestCase):
         made = move([self.box, self.arr], App.Vector(1, 0, 0), copy=True)
         self.assertEqual(len(made), 2)
 
+    def test_a_base_shared_with_an_unselected_array_is_still_moved(self):
+        # The base can only be left out when EVERY array built on it moves
+        # instead; otherwise the selected base, and the other array, stay put.
+        other = make_ortho_array(self.box, v_x=App.Vector(0, 30, 0),
+                                 v_y=App.Vector(0, 20, 0), n_x=2, n_y=1, n_z=1,
+                                 doc=self.doc)
+        self.doc.recompute()
+        move([self.arr, self.box], App.Vector(10, 0, 0))
+        self.doc.recompute()
+        self.assertTrue(self.box.Placement.Base.isEqual(App.Vector(10, 0, 0), 1e-9))
+        self.assertTrue(world(other)[0].Base.isEqual(App.Vector(10, 0, 0), 1e-9))
+        # ...and the selected array, which follows its base, moves once, not twice
+        self.assertEqual(self.world_x(), [10, 30, 50])
+
+    def test_a_base_whose_every_array_is_selected_is_left_to_them(self):
+        other = make_ortho_array(self.box, v_x=App.Vector(0, 30, 0),
+                                 v_y=App.Vector(0, 20, 0), n_x=2, n_y=1, n_z=1,
+                                 doc=self.doc)
+        self.doc.recompute()
+        move([self.arr, other, self.box], App.Vector(10, 0, 0))
+        self.doc.recompute()
+        self.assertEqual(self.world_x(), [10, 30, 50])
+        self.assertTrue(world(other)[0].Base.isEqual(App.Vector(10, 0, 0), 1e-9))
+
 
 class TestZeroElementArrays(unittest.TestCase):
     """A computed zero is an answer: an array that derives no elements says so,

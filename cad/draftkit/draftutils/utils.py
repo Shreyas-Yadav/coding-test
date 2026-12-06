@@ -69,14 +69,22 @@ def filter_objects(objects, copy=False, scale=False):
     """Drop what a modifier must not act on directly.
 
     An array's elements are derived from its Base, so moving an element is
-    meaningless; the array as a whole is what moves. Concretely: when an Array
-    and its Base are in the same selection, the Base is dropped, otherwise a
-    move would reach every copy twice (once through the Base, once through the
-    array's own placement). A Base selected WITHOUT its array is kept, and the
-    array follows it. When copying, nothing is dropped: copies of both are
-    independent objects. When scaling, nothing is dropped either: a scale is
-    not a placement, so the array's placement cannot carry the size change and
-    the Base has to be scaled itself.
+    meaningless; the array as a whole is what moves. Concretely, when an Array
+    and its Base are in the same selection, only one of them may carry the
+    transformation, otherwise every copy would get it twice (once through the
+    Base, once through the array's own placement):
+
+    * if EVERY array built on that Base is selected, the Base is dropped and
+      the arrays move;
+    * if some array built on it is NOT selected, the Base has to move (that
+      array follows it, and the user picked the Base), so the selected arrays
+      built on it are dropped instead and follow their Base.
+
+    A Base selected without any of its arrays is kept, and its arrays follow
+    it. When copying, nothing is dropped: copies of both are independent
+    objects. When scaling, nothing is dropped either: a scale is not a
+    placement, so the array's placement cannot carry the size change; scale()
+    handles the pair itself.
 
     Duplicates are dropped too, keeping the first occurrence.
     """
@@ -87,9 +95,22 @@ def filter_objects(objects, copy=False, scale=False):
         out.append(obj)
     if copy or scale:
         return out
-    bases = {id(o.Base) for o in out
-             if get_type(o) in ARRAY_TYPES and getattr(o, "Base", None) is not None}
-    return [o for o in out if id(o) not in bases]
+
+    def arrays_on(base):
+        return [p for p in base.InList
+                if get_type(p) in ARRAY_TYPES and getattr(p, "Base", None) is base]
+
+    drop = set()
+    for obj in out:
+        users = arrays_on(obj) if hasattr(obj, "InList") else []
+        selected = [a for a in users if a in out]
+        if not selected:
+            continue
+        if len(selected) == len(users):
+            drop.add(id(obj))
+        else:
+            drop.update(id(a) for a in selected)
+    return [o for o in out if id(o) not in drop]
 
 
 def is_modification_allowed(obj):
