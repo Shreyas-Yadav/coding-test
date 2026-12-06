@@ -19,8 +19,9 @@ array's centre. `1dda37c` fixes Scale. `821efbe` adds the evidence and this writ
 `cb10067` adds guard tests for every array type. A second code review of the
 branch then found ten more problems, fixed in `ce74815` (circular rings),
 `e56b393` (a base shared between arrays), `d3c4867` (scaling an array with
-its base) and `a958370` (the preview's transaction edge cases). The last
-two commits refresh the evidence and this write-up.
+its base), `a958370` (the preview's transaction edge cases) and `1d491e8`
+(follow-ups from a final check). The remaining commits refresh the evidence
+and this write-up.
 
 ## Summary
 
@@ -47,7 +48,7 @@ found the preview session half built. Dragging back and forth piled the moves
 on top of each other. Accepting applied the move a second time. Undo didn't go
 back far enough, and Cancel left arrays showing stale copies. Underneath that
 were older bugs in the arrays themselves, which reported wrong counts and
-wrong positions without crashing. B's suite went from 75 tests to 131, and all
+wrong positions without crashing. B's suite went from 75 tests to 135, and all
 of them pass.
 
 ## Findings
@@ -308,11 +309,16 @@ moves twice (B16). Scaling an array with its base now scales the whole
 arrangement, meaning sizes, spacing and centre, in global axes, however the
 array is placed. A copy points at the copied base. The two cases that can't
 be done correctly are refused with a clear error and change nothing: one base
-under arrays with different placements, and an uneven stretch of a polar or
-circular array (B17 to B20). To make the circular rings follow a scaled base,
-an even scale of a Wire now moves its placement and scales its points about
-it, instead of only rewriting its points. The shape ends up in the same place
-either way. The preview remembers what the undo history looked like when it
+under arrays with different placements, and a polar or circular array
+stretched unevenly *across its own plane* (B17 to B20). A flat-drawing factor
+like (2,2,1) is even across the plane of an array that turns around Z, so
+it's allowed. To make circular rings follow a scaled base, a base scaled
+together with its array has its placement moved and its points scaled about
+that anchor. The shape ends up in the same place, but the array sees where the
+base went. A wire scaled on its own still just has its points rewritten, as
+before. One more case came out of a final check: an array built on another
+array, whose shared base has to move, was moving itself as well as following
+its base. Now anything built on something that moves just follows it. The preview remembers what the undo history looked like when it
 opened. If other code has committed meanwhile, Commit records its own step,
 and Cancel only puts back objects that still show the preview, so it never
 erases other code's work (B21, B22). A replaced session says why when it's
@@ -366,11 +372,11 @@ numbers by hand, for example the lobby is 40.8 ft × 30.8 ft = 1256.64 SF, and
 after halving the drawing scale it should be a quarter of that, 314.16 SF,
 which is what the fixed code now gives.
 
-For B, all 75 original tests still pass, and I added 56, in `test_preview.py`,
+For B, all 75 original tests still pass, and I added 60, in `test_preview.py`,
 `test_array.py` and `test_modification.py`. Their fixtures deliberately start
 away from the origin and already rotated, because that's where the frame bugs
-hide. 45 of the 56 fail on the original code
-(`evidence/cad/red-run-against-baseline.txt`). The 11 that pass are guards for
+hide. 47 of the 60 fail on the original code
+(`evidence/cad/red-run-against-baseline.txt`). The 13 that pass are guards for
 things that must keep working, for example "a zero move commits as one undo
 step that changes nothing". Some of the guards are a story of their own. The
 co-selected move tests passed on the original code only because the stale
@@ -426,7 +432,9 @@ code *committing* a transaction mid-session. But a transaction that other code
 opens and leaves open, either before a session starts or during it, can't be
 detected without a public "is a transaction open?" query, and the kernel
 stand-in is out of scope. In that case the two can still overwrite each
-other's snapshot. Scale has no preview, because a stretch can't be expressed
+other's snapshot. Also, if other code committed during a session, undoing
+past that other code's entry brings back the snapshot it took, which was
+taken mid-preview. Scale has no preview, because a stretch can't be expressed
 as a placement and the session holds one placement. That's a design decision,
 not an hour's work. Finally, when a base is shared and only some of its arrays
 are selected, the selected arrays follow the base. That's exact for a move,
@@ -457,8 +465,8 @@ selected together, I move the array and leave the base, following the comment
 in `filter_objects`. If another, unselected array also uses that base, the
 base moves instead and the selected array follows it. A base selected on its
 own still moves, and the copies follow it. Scaling one base under arrays with
-different placements, or stretching a polar or circular array unevenly, is
-refused with an error rather than done wrongly. A circular array's `Center`
+different placements, or stretching a polar or circular array unevenly
+across its plane, is refused with an error rather than done wrongly. A circular array's `Center`
 and axis are points in the world, as they already were for the polar array,
 and its rings are measured from the Center, not from the base. And a count of
 zero or less means no elements for every array type, with `Count = 0`.

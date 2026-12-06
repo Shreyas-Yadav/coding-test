@@ -1,5 +1,6 @@
 test_a_base_shared_with_an_unselected_array_is_still_moved (tests.test_array.TestArrayFollowsItsInputs.test_a_base_shared_with_an_unselected_array_is_still_moved) ... ok
 test_a_base_whose_every_array_is_selected_is_left_to_them (tests.test_array.TestArrayFollowsItsInputs.test_a_base_whose_every_array_is_selected_is_left_to_them) ... ok
+test_an_array_of_an_array_moves_once_when_their_shared_base_must_move (tests.test_array.TestArrayFollowsItsInputs.test_an_array_of_an_array_moves_once_when_their_shared_base_must_move) ... ok
 test_copying_base_and_array_keeps_both (tests.test_array.TestArrayFollowsItsInputs.test_copying_base_and_array_keeps_both) ... ok
 test_moving_base_and_array_together_moves_the_copies_once (tests.test_array.TestArrayFollowsItsInputs.test_moving_base_and_array_together_moves_the_copies_once) ... ok
 test_moving_the_base_alone_still_moves_the_copies (tests.test_array.TestArrayFollowsItsInputs.test_moving_the_base_alone_still_moves_the_copies) ... ok
@@ -75,10 +76,13 @@ test_scale_copy_leaves_the_original_alone (tests.test_modification.TestModifiers
 test_scale_copy_of_a_group_puts_the_copies_in_the_new_group (tests.test_modification.TestModifiers.test_scale_copy_of_a_group_puts_the_copies_in_the_new_group) ... FAIL
 test_scale_refuses_a_factor_that_is_not_a_vector (tests.test_modification.TestModifiers.test_scale_refuses_a_factor_that_is_not_a_vector) ... ERROR
 test_scaling_a_group_leaves_the_groups_own_placement_alone (tests.test_modification.TestModifiers.test_scaling_a_group_leaves_the_groups_own_placement_alone) ... FAIL
+test_scaling_a_lone_wire_rewrites_its_points_and_leaves_its_placement (tests.test_modification.TestModifiers.test_scaling_a_lone_wire_rewrites_its_points_and_leaves_its_placement) ... ok
 test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame (tests.test_modification.TestModifiers.test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame) ... FAIL
 test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once (tests.test_modification.TestModifiers.test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once) ... FAIL
 test_scaling_base_and_array_together_still_resizes_the_copies (tests.test_modification.TestModifiers.test_scaling_base_and_array_together_still_resizes_the_copies) ... FAIL
 test_uniform_scale_of_a_wire_scales_its_points (tests.test_modification.TestModifiers.test_uniform_scale_of_a_wire_scales_its_points) ... ok
+test_a_flat_drawing_factor_scales_a_circular_array_with_its_base (tests.test_modification.TestScalingAnArrayWithItsBase.test_a_flat_drawing_factor_scales_a_circular_array_with_its_base) ... FAIL
+test_a_flat_drawing_factor_scales_a_polar_array_with_its_base (tests.test_modification.TestScalingAnArrayWithItsBase.test_a_flat_drawing_factor_scales_a_polar_array_with_its_base) ... FAIL
 test_a_scaled_copy_of_an_array_and_its_base_uses_the_copied_base (tests.test_modification.TestScalingAnArrayWithItsBase.test_a_scaled_copy_of_an_array_and_its_base_uses_the_copied_base) ... FAIL
 test_an_uneven_stretch_of_a_polar_array_is_refused_and_changes_nothing (tests.test_modification.TestScalingAnArrayWithItsBase.test_an_uneven_stretch_of_a_polar_array_is_refused_and_changes_nothing) ... FAIL
 test_an_uneven_stretch_of_a_turned_ortho_array_follows_the_global_axes (tests.test_modification.TestScalingAnArrayWithItsBase.test_an_uneven_stretch_of_a_turned_ortho_array_follows_the_global_axes) ... FAIL
@@ -164,7 +168,7 @@ ZeroDivisionError: float division by zero
 ERROR: test_a_polar_array_of_one_over_a_partial_sweep_is_just_the_base (tests.test_array.TestZeroElementArrays.test_a_polar_array_of_one_over_a_partial_sweep_is_just_the_base)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 331, in test_a_polar_array_of_one_over_a_partial_sweep_is_just_the_base
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 345, in test_a_polar_array_of_one_over_a_partial_sweep_is_just_the_base
     a = make_polar_array(self.rect, number=1, angle=180, doc=self.doc)
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/draftkit/draftmake/make_array.py", line 41, in make_polar_array
@@ -185,7 +189,7 @@ ZeroDivisionError: float division by zero
 ERROR: test_scale_refuses_a_factor_that_is_not_a_vector (tests.test_modification.TestModifiers.test_scale_refuses_a_factor_that_is_not_a_vector)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 167, in test_scale_refuses_a_factor_that_is_not_a_vector
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 174, in test_scale_refuses_a_factor_that_is_not_a_vector
     scale(self.rect, 2)
   File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/draftkit/draftfunctions/scale.py", line 49, in scale
     scale_vector_from_center(glp.multVec(p), scale_factor, center)
@@ -276,9 +280,9 @@ AssertionError: -1641.8461131828624 != 0.0 within 6 places (1641.8461131828624 d
 FAIL: test_a_circular_array_of_zero_circles_has_no_elements (tests.test_array.TestZeroElementArrays.test_a_circular_array_of_zero_circles_has_no_elements)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 342, in test_a_circular_array_of_zero_circles_has_no_elements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 356, in test_a_circular_array_of_zero_circles_has_no_elements
     self.assertElements(a, 0)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 295, in assertElements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 309, in assertElements
     self.assertEqual(arr.Count, n)
 AssertionError: 1 != 0
 
@@ -286,9 +290,9 @@ AssertionError: 1 != 0
 FAIL: test_a_negative_number_is_treated_as_zero (tests.test_array.TestZeroElementArrays.test_a_negative_number_is_treated_as_zero)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 328, in test_a_negative_number_is_treated_as_zero
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 342, in test_a_negative_number_is_treated_as_zero
     self.assertElements(a, 0)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 295, in assertElements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 309, in assertElements
     self.assertEqual(arr.Count, n)
 AssertionError: 1 != 0
 
@@ -296,9 +300,9 @@ AssertionError: 1 != 0
 FAIL: test_a_polar_array_of_zero_has_no_elements (tests.test_array.TestZeroElementArrays.test_a_polar_array_of_zero_has_no_elements)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 321, in test_a_polar_array_of_zero_has_no_elements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 335, in test_a_polar_array_of_zero_has_no_elements
     self.assertElements(a, 0)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 295, in assertElements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 309, in assertElements
     self.assertEqual(arr.Count, n)
 AssertionError: 1 != 0
 
@@ -306,9 +310,9 @@ AssertionError: 1 != 0
 FAIL: test_a_zero_count_in_any_direction_means_no_elements (tests.test_array.TestZeroElementArrays.test_a_zero_count_in_any_direction_means_no_elements)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 304, in test_a_zero_count_in_any_direction_means_no_elements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 318, in test_a_zero_count_in_any_direction_means_no_elements
     self.assertElements(a, 0)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 295, in assertElements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 309, in assertElements
     self.assertEqual(arr.Count, n)
 AssertionError: 3 != 0
 
@@ -316,9 +320,9 @@ AssertionError: 3 != 0
 FAIL: test_an_array_with_no_base_has_no_elements (tests.test_array.TestZeroElementArrays.test_an_array_with_no_base_has_no_elements)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 314, in test_an_array_with_no_base_has_no_elements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 328, in test_an_array_with_no_base_has_no_elements
     self.assertElements(a, 0)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 295, in assertElements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_array.py", line 309, in assertElements
     self.assertEqual(arr.Count, n)
 AssertionError: 3 != 0
 
@@ -326,7 +330,7 @@ AssertionError: 3 != 0
 FAIL: test_scale_copy_of_a_group_puts_the_copies_in_the_new_group (tests.test_modification.TestModifiers.test_scale_copy_of_a_group_puts_the_copies_in_the_new_group)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 156, in test_scale_copy_of_a_group_puts_the_copies_in_the_new_group
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 163, in test_scale_copy_of_a_group_puts_the_copies_in_the_new_group
     self.assertNotIn(new_groups[0].Group[0], before)
 AssertionError: <Part::Part2DObjectPython object Wire> unexpectedly found in [<Part::Part2DObjectPython object Wire>, <App::DocumentObjectGroup object Group>]
 
@@ -334,7 +338,7 @@ AssertionError: <Part::Part2DObjectPython object Wire> unexpectedly found in [<P
 FAIL: test_scaling_a_group_leaves_the_groups_own_placement_alone (tests.test_modification.TestModifiers.test_scaling_a_group_leaves_the_groups_own_placement_alone)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 163, in test_scaling_a_group_leaves_the_groups_own_placement_alone
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 170, in test_scaling_a_group_leaves_the_groups_own_placement_alone
     self.assertTrue(group.Placement.Base.isEqual(App.Vector(7, 0, 0), 1e-9))
 AssertionError: False is not true
 
@@ -342,7 +346,7 @@ AssertionError: False is not true
 FAIL: test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame (tests.test_modification.TestModifiers.test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 206, in test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 213, in test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame
     self.assertEqual(self._element0_xrange(arr), (20, 40))
 AssertionError: Tuples differ: (10.0, 20.0) != (20, 40)
 
@@ -357,7 +361,7 @@ First differing element 0:
 FAIL: test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once (tests.test_modification.TestModifiers.test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 195, in test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 202, in test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once
     self.assertEqual(self._element0_xrange(arr), (-80, -60))
 AssertionError: Tuples differ: (-90.0, -80.0) != (-80, -60)
 
@@ -372,15 +376,35 @@ First differing element 0:
 FAIL: test_scaling_base_and_array_together_still_resizes_the_copies (tests.test_modification.TestModifiers.test_scaling_base_and_array_together_still_resizes_the_copies)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 179, in test_scaling_base_and_array_together_still_resizes_the_copies
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 186, in test_scaling_base_and_array_together_still_resizes_the_copies
     self.assertAlmostEqual(arr.Shape.Area, 3 * 200, places=6)
 AssertionError: 150.0 != 600 within 6 places (450.0 difference)
+
+======================================================================
+FAIL: test_a_flat_drawing_factor_scales_a_circular_array_with_its_base (tests.test_modification.TestScalingAnArrayWithItsBase.test_a_flat_drawing_factor_scales_a_circular_array_with_its_base)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 281, in test_a_flat_drawing_factor_scales_a_circular_array_with_its_base
+    self.assertScaledArrangement(arr, before, App.Vector(2, 2, 1), self.C)
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 245, in assertScaledArrangement
+    self.assertTrue(got.isEqual(want, 1e-6), f"{got} != {want}")
+AssertionError: False is not true : Vector (15, 25, 0) != Vector (45, 45, 0)
+
+======================================================================
+FAIL: test_a_flat_drawing_factor_scales_a_polar_array_with_its_base (tests.test_modification.TestScalingAnArrayWithItsBase.test_a_flat_drawing_factor_scales_a_polar_array_with_its_base)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 290, in test_a_flat_drawing_factor_scales_a_polar_array_with_its_base
+    self.assertScaledArrangement(arr, before, App.Vector(3, 3, 0.5), self.C)
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 245, in assertScaledArrangement
+    self.assertTrue(got.isEqual(want, 1e-6), f"{got} != {want}")
+AssertionError: False is not true : Vector (0, 30, 0) != Vector (60, 70, 0)
 
 ======================================================================
 FAIL: test_a_scaled_copy_of_an_array_and_its_base_uses_the_copied_base (tests.test_modification.TestScalingAnArrayWithItsBase.test_a_scaled_copy_of_an_array_and_its_base_uses_the_copied_base)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 295, in test_a_scaled_copy_of_an_array_and_its_base_uses_the_copied_base
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 322, in test_a_scaled_copy_of_an_array_and_its_base_uses_the_copied_base
     self.assertIs(new_arr.Base, new_box)
 AssertionError: <Part::Part2DObjectPython object Wire> is not <Part::Part2DObjectPython object Wire002>
 
@@ -388,7 +412,7 @@ AssertionError: <Part::Part2DObjectPython object Wire> is not <Part::Part2DObjec
 FAIL: test_an_uneven_stretch_of_a_polar_array_is_refused_and_changes_nothing (tests.test_modification.TestScalingAnArrayWithItsBase.test_an_uneven_stretch_of_a_polar_array_is_refused_and_changes_nothing)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 270, in test_an_uneven_stretch_of_a_polar_array_is_refused_and_changes_nothing
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 297, in test_an_uneven_stretch_of_a_polar_array_is_refused_and_changes_nothing
     with self.assertRaises(ValueError):
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: ValueError not raised
@@ -397,9 +421,9 @@ AssertionError: ValueError not raised
 FAIL: test_an_uneven_stretch_of_a_turned_ortho_array_follows_the_global_axes (tests.test_modification.TestScalingAnArrayWithItsBase.test_an_uneven_stretch_of_a_turned_ortho_array_follows_the_global_axes)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 245, in test_an_uneven_stretch_of_a_turned_ortho_array_follows_the_global_axes
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 252, in test_an_uneven_stretch_of_a_turned_ortho_array_follows_the_global_axes
     self.assertScaledArrangement(arr, before, self.F, self.C)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 238, in assertScaledArrangement
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 245, in assertScaledArrangement
     self.assertTrue(got.isEqual(want, 1e-6), f"{got} != {want}")
 AssertionError: False is not true : Vector (-25, 37, 0) != Vector (-45, 37, 0)
 
@@ -407,7 +431,7 @@ AssertionError: False is not true : Vector (-25, 37, 0) != Vector (-45, 37, 0)
 FAIL: test_one_base_under_two_differently_placed_arrays_is_refused (tests.test_modification.TestScalingAnArrayWithItsBase.test_one_base_under_two_differently_placed_arrays_is_refused)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 282, in test_one_base_under_two_differently_placed_arrays_is_refused
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 309, in test_one_base_under_two_differently_placed_arrays_is_refused
     with self.assertRaises(ValueError):
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: ValueError not raised
@@ -416,9 +440,9 @@ AssertionError: ValueError not raised
 FAIL: test_the_rings_of_a_circular_array_scale_with_its_copies (tests.test_modification.TestScalingAnArrayWithItsBase.test_the_rings_of_a_circular_array_scale_with_its_copies)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 263, in test_the_rings_of_a_circular_array_scale_with_its_copies
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 270, in test_the_rings_of_a_circular_array_scale_with_its_copies
     self.assertScaledArrangement(arr, before, App.Vector(2, 2, 2), self.C)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 238, in assertScaledArrangement
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 245, in assertScaledArrangement
     self.assertTrue(got.isEqual(want, 1e-6), f"{got} != {want}")
 AssertionError: False is not true : Vector (15, 25, 0) != Vector (45, 45, 0)
 
@@ -426,9 +450,9 @@ AssertionError: False is not true : Vector (15, 25, 0) != Vector (45, 45, 0)
 FAIL: test_the_spacing_of_a_polar_array_scales_with_its_copies (tests.test_modification.TestScalingAnArrayWithItsBase.test_the_spacing_of_a_polar_array_scales_with_its_copies)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 254, in test_the_spacing_of_a_polar_array_scales_with_its_copies
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 261, in test_the_spacing_of_a_polar_array_scales_with_its_copies
     self.assertScaledArrangement(arr, before, App.Vector(2, 2, 2), self.C)
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 238, in assertScaledArrangement
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 245, in assertScaledArrangement
     self.assertTrue(got.isEqual(want, 1e-6), f"{got} != {want}")
 AssertionError: False is not true : Vector (15, 25, 0) != Vector (45, 45, 0)
 
@@ -707,6 +731,6 @@ Traceback (most recent call last):
 AssertionError: False is not true
 
 ----------------------------------------------------------------------
-Ran 131 tests in 0.066s
+Ran 135 tests in 0.069s
 
-FAILED (failures=47, errors=4)
+FAILED (failures=49, errors=4)
