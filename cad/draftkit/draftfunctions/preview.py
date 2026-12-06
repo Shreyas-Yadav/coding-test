@@ -97,10 +97,14 @@ class PreviewSession:
 
     def move(self, vector):
         """Show a translation by `vector`."""
+        # Checked like move(): a bare number must not become "that far along X".
+        utils.type_check([(vector, App.Vector)], "PreviewSession.move")
         return self.set_transform(App.Placement(App.Vector(vector), App.Rotation()))
 
     def rotate(self, angle, center=App.Vector(0, 0, 0), axis=App.Vector(0, 0, 1)):
         """Show a rotation of `angle` degrees about `axis` through `center`."""
+        utils.type_check([(angle, (float, int)), (center, App.Vector),
+                          (axis, App.Vector)], "PreviewSession.rotate")
         return self.set_transform(
             App.Placement(App.Vector(0, 0, 0), App.Rotation(axis, angle), App.Vector(center))
         )

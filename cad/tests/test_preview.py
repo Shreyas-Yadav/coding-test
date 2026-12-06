@@ -216,6 +216,37 @@ class TestPreviewContracts(unittest.TestCase):
         s.cancel()
         self.assertSameAsBefore()
 
+    def assertRefusedAndUnchanged(self, s, call):
+        with self.assertRaises(TypeError):
+            call()
+        self.assertTrue(s.is_active)
+        self.assertTrue(self.a.Placement.isSame(self.before["placements"][self.a.Name], 0.0))
+
+    def test_a_move_that_is_not_a_vector_is_refused_not_guessed(self):
+        # A bare number must not quietly become "that far along X".
+        s = begin_preview([self.a])
+        self.assertRefusedAndUnchanged(s, lambda: s.move(5))
+        s.cancel()
+
+    def test_a_rotation_with_a_bad_angle_centre_or_axis_is_refused(self):
+        s = begin_preview([self.a])
+        self.assertRefusedAndUnchanged(s, lambda: s.rotate("90"))
+        self.assertRefusedAndUnchanged(s, lambda: s.rotate(90, (0, 0, 0)))
+        self.assertRefusedAndUnchanged(s, lambda: s.rotate(90, V(0, 0, 0), "z"))
+        s.cancel()
+
+    def test_a_transform_that_is_not_a_placement_is_refused(self):
+        s = begin_preview([self.a])
+        self.assertRefusedAndUnchanged(s, lambda: s.set_transform(V(1, 0, 0)))
+        s.cancel()
+
+    def test_whole_and_fractional_angles_are_both_accepted(self):
+        s = begin_preview([self.a])
+        s.rotate(90)
+        s.rotate(12.5, V(1, 2, 0), Z)
+        s.cancel()
+        self.assertSameAsBefore()
+
 
 class TestPreviewSelection(unittest.TestCase):
     """One object behaves exactly like a set of one, including a group."""
