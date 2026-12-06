@@ -10,7 +10,9 @@ from tests import _path  # noqa: F401
 
 import FreeCAD as App
 
+from draftfunctions import preview as preview_module
 from draftfunctions.preview import PreviewSession, begin_preview
+from draftfunctions.move import move as move_now
 from draftmake.make_wire import make_rectangle
 from draftmake.make_array import make_ortho_array, make_polar_array, make_circular_array
 from draftutils import gui_utils
@@ -247,6 +249,45 @@ class TestPreviewContracts(unittest.TestCase):
         s.rotate(12.5, V(1, 2, 0), Z)
         s.cancel()
         self.assertSameAsBefore()
+
+    def test_commit_is_its_own_undo_step_even_if_other_code_committed_meanwhile(self):
+        n = len(self.doc.UndoNames)
+        s = begin_preview([self.a])
+        s.move(V(5, 0, 0))
+        shown = s.placements()[self.a.Name]
+        self.doc.openTransaction("other")
+        self.doc.commitTransaction()
+        s.commit()
+        self.assertEqual(self.doc.UndoNames[n:], ["other", "Preview"])
+        self.assertTrue(self.a.Placement.isSame(shown, 0.0))
+        self.assertTrue(self.doc.undo())
+        self.assertSameAsBefore()
+
+    def test_cancel_keeps_a_change_other_code_committed_meanwhile(self):
+        s = begin_preview([self.a])
+        s.move(V(5, 0, 0))
+        self.doc.openTransaction("other")
+        move_now(self.a, V(0, 10, 0))
+        self.doc.commitTransaction()
+        theirs = App.Placement(self.a.Placement)
+        s.cancel()
+        self.assertTrue(self.a.Placement.isSame(theirs, 0.0))
+        self.assertEqual(self.doc.UndoNames[-1], "other")
+
+    def test_a_session_replaced_by_a_new_one_says_so_when_used(self):
+        first = begin_preview([self.a])
+        begin_preview([self.a]).cancel()
+        with self.assertRaisesRegex(RuntimeError, "another preview session"):
+            first.commit()
+
+    def test_a_closed_document_does_not_keep_its_session_alive(self):
+        begin_preview([self.a])
+        App.closeDocument(self.doc.Name)
+        other = App.newDocument("other")
+        App.ActiveDocument = other
+        begin_preview([make_rectangle(1, 1, doc=other)]).cancel()
+        self.assertFalse(any(sess.document is self.doc
+                             for sess in preview_module._ACTIVE.values()))
 
 
 class TestPreviewSelection(unittest.TestCase):

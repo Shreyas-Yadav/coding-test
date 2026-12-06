@@ -40,8 +40,16 @@ from draftutils import utils
 # The open session per document. A document has a single transaction, so a
 # second session would silently take it over and leave the first unable to
 # cancel or undo. Opening a new session therefore cancels the open one first,
-# the way picking a new tool ends the last.
+# the way picking a new tool ends the last, and the old session says so if it
+# is used again. Entries for documents that have been closed are dropped.
 _ACTIVE = {}
+
+
+def _forget_closed_documents():
+    for key, session in list(_ACTIVE.items()):
+        doc = session.document
+        if App.getDocument(doc.Name) is not doc or not session.is_active:
+            del _ACTIVE[key]
 
 
 class PreviewSession:
@@ -59,12 +67,18 @@ class PreviewSession:
 
         self.label = label
         self.document = self.objects[0].Document
+        _forget_closed_documents()
         open_session = _ACTIVE.get(id(self.document))
-        if (open_session is not None and open_session.document is self.document
-                and open_session.is_active):
-            open_session.cancel()
+        if open_session is not None and open_session.document is self.document:
+            open_session._replaced()
         self.transform = App.Placement()
         self._originals = {obj.Name: App.Placement(obj.Placement) for obj in self.objects}
+        self._shown = dict(self._originals)
+        self._ended_because = ""
+        # What the undo stack looked like when the session's transaction was
+        # opened: if it has grown or changed, other code committed a
+        # transaction meanwhile and the session's own snapshot is gone.
+        self._undo_at_start = list(self.document.UndoNames)
         self.document.openTransaction(self.label)
         self._active = True
         _ACTIVE[id(self.document)] = self
@@ -87,11 +101,9 @@ class PreviewSession:
         """Show `placement`, applied in global coordinates, over the set."""
         self._check_active()
         self.transform = App.Placement(placement)
-        for obj in self.objects:
-            # A group's contents move; the group itself does not, as in move().
-            if obj.isDerivedFrom("App::DocumentObjectGroup"):
-                continue
-            obj.Placement = self.transform * self._originals[obj.Name]
+        for obj in self._movable():
+            self._shown[obj.Name] = self.transform * self._originals[obj.Name]
+            obj.Placement = self._shown[obj.Name]
         self.document.recompute()
         return self
 
@@ -113,9 +125,23 @@ class PreviewSession:
     def commit(self):
         """Make what the preview is showing permanent, as one undoable step."""
         self._check_active()
-        # Nothing is written here: the document already shows the transform,
-        # and writing it again would apply it twice.
-        self.document.commitTransaction()
+        if not self._transaction_taken_over():
+            # Nothing is written here: the document already shows the
+            # transform, and writing it again would apply it twice.
+            self.document.commitTransaction()
+        else:
+            # Other code committed the session's transaction under its own
+            # name. Record the preview as a step of its own, for the objects
+            # still showing it (anything other code moved is left to it).
+            mine = self._still_shown()
+            for obj in mine:
+                obj.Placement = self.original_placement(obj)
+            self.document.recompute()
+            self.document.openTransaction(self.label)
+            for obj in mine:
+                obj.Placement = self._shown[obj.Name]
+            self.document.recompute()
+            self.document.commitTransaction()
         self._end()
         gui_utils.select(self.objects)
         return self.objects
@@ -124,13 +150,14 @@ class PreviewSession:
         """Put the document back exactly as it was when the session opened."""
         if not self._active:
             return self.objects
-        self.document.abortTransaction()
-        # If other code used the document's transaction while the session was
-        # open, the abort above had nothing of ours to roll back. Put the
-        # originals back by hand and rebuild, so cancel still restores.
-        stale = [obj for obj in self.objects
-                 if not obj.isDerivedFrom("App::DocumentObjectGroup")
-                 and not obj.Placement.isSame(self._originals[obj.Name], 0.0)]
+        if not self._transaction_taken_over():
+            self.document.abortTransaction()
+        # Objects still showing the preview go back by hand: either other code
+        # used up the session's transaction, or the abort restored a snapshot
+        # taken mid-preview. Objects other code has since moved are left as
+        # they are, so cancel never erases work that is not the preview's.
+        stale = [obj for obj in self._still_shown()
+                 if not obj.Placement.isSame(self._originals[obj.Name], 0.0)]
         for obj in stale:
             obj.Placement = self.original_placement(obj)
         if stale:
@@ -142,6 +169,26 @@ class PreviewSession:
         self._end()
         return self.objects
 
+    # -- internals ---------------------------------------------------------
+    def _movable(self):
+        # A group's contents move; the group itself does not, as in move().
+        return [obj for obj in self.objects
+                if not obj.isDerivedFrom("App::DocumentObjectGroup")]
+
+    def _still_shown(self):
+        return [obj for obj in self._movable()
+                if obj.Placement.isSame(self._shown[obj.Name], 0.0)]
+
+    def _transaction_taken_over(self):
+        now = list(self.document.UndoNames)
+        return len(now) >= len(self._undo_at_start) and now != self._undo_at_start
+
+    def _replaced(self):
+        if self._active:
+            self.cancel()
+            self._ended_because = (" It was cancelled because another preview "
+                                   "session was opened on the same document.")
+
     def _end(self):
         self._active = False
         if _ACTIVE.get(id(self.document)) is self:
@@ -149,7 +196,7 @@ class PreviewSession:
 
     def _check_active(self):
         if not self._active:
-            raise RuntimeError("This preview session has already ended.")
+            raise RuntimeError("This preview session has already ended." + self._ended_because)
 
 
 def begin_preview(objects, label="Preview"):
