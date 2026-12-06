@@ -42,6 +42,20 @@ def scale(objects, scale_factor=App.Vector(1, 1, 1), center=App.Vector(0, 0, 0),
     newobjs = []
     newgroups = {}
 
+    # An array selected together with its Base: the Base is scaled (that is
+    # the only way the copies change size) and the array's placement is left
+    # alone, otherwise every copy would be shifted twice. The Base's own copy
+    # is shown through the array's placement, so the centre is read in the
+    # array's frame.
+    base_centre = {}
+    co_selected_arrays = set()
+    if not copy:
+        for obj in objs:
+            base = getattr(obj, "Base", None)
+            if utils.get_type(obj) in utils.ARRAY_TYPES and base in objs:
+                co_selected_arrays.add(obj.Name)
+                base_centre.setdefault(base.Name, obj.Placement.inverse().multVec(center))
+
     # As in move() and rotate(): a copied group is a NEW, empty group that the
     # copies of its contents go into, never a clone that still lists the
     # originals.
@@ -60,19 +74,22 @@ def scale(objects, scale_factor=App.Vector(1, 1, 1), center=App.Vector(0, 0, 0),
             continue
 
         newobj = make_copy.make_copy(obj) if copy else obj
+        centre = base_centre.get(obj.Name, center)
 
-        if utils.get_type(newobj) == "Wire":
+        if obj.Name in co_selected_arrays:
+            pass  # carried by its Base, see above
+        elif utils.get_type(newobj) == "Wire":
             glp = newobj.getGlobalPlacement()
             points = [
                 glp.inverse().multVec(
-                    scale_vector_from_center(glp.multVec(p), scale_factor, center)
+                    scale_vector_from_center(glp.multVec(p), scale_factor, centre)
                 )
                 for p in newobj.Points
             ]
             newobj.Points = points
         elif hasattr(newobj, "Placement"):
             pla = newobj.Placement
-            pla.Base = scale_vector_from_center(pla.Base, scale_factor, center)
+            pla.Base = scale_vector_from_center(pla.Base, scale_factor, centre)
             newobj.Placement = pla
 
         newobjs.append(newobj)

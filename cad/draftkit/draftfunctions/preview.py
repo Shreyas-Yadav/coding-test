@@ -37,6 +37,13 @@ from draftutils import gui_utils
 from draftutils import utils
 
 
+# The open session per document. A document has a single transaction, so a
+# second session would silently take it over and leave the first unable to
+# cancel or undo. Opening a new session therefore cancels the open one first,
+# the way picking a new tool ends the last.
+_ACTIVE = {}
+
+
 class PreviewSession:
     """A transformation shown over a set of objects before it is committed."""
 
@@ -52,10 +59,15 @@ class PreviewSession:
 
         self.label = label
         self.document = self.objects[0].Document
+        open_session = _ACTIVE.get(id(self.document))
+        if (open_session is not None and open_session.document is self.document
+                and open_session.is_active):
+            open_session.cancel()
         self.transform = App.Placement()
         self._originals = {obj.Name: App.Placement(obj.Placement) for obj in self.objects}
         self.document.openTransaction(self.label)
         self._active = True
+        _ACTIVE[id(self.document)] = self
 
     # -- state -------------------------------------------------------------
     @property
@@ -100,7 +112,7 @@ class PreviewSession:
         # Nothing is written here: the document already shows the transform,
         # and writing it again would apply it twice.
         self.document.commitTransaction()
-        self._active = False
+        self._end()
         gui_utils.select(self.objects)
         return self.objects
 
@@ -109,12 +121,27 @@ class PreviewSession:
         if not self._active:
             return self.objects
         self.document.abortTransaction()
+        # If other code used the document's transaction while the session was
+        # open, the abort above had nothing of ours to roll back. Put the
+        # originals back by hand and rebuild, so cancel still restores.
+        stale = [obj for obj in self.objects
+                 if not obj.isDerivedFrom("App::DocumentObjectGroup")
+                 and not obj.Placement.isSame(self._originals[obj.Name], 0.0)]
+        for obj in stale:
+            obj.Placement = self.original_placement(obj)
+        if stale:
+            self.document.recompute()
         for obj in self.objects + utils.dependents_of(self.objects):
             proxy = getattr(obj, "Proxy", None)
             if proxy is not None and hasattr(proxy, "props_changed_clear"):
                 proxy.props_changed_clear()
-        self._active = False
+        self._end()
         return self.objects
+
+    def _end(self):
+        self._active = False
+        if _ACTIVE.get(id(self.document)) is self:
+            del _ACTIVE[id(self.document)]
 
     def _check_active(self):
         if not self._active:

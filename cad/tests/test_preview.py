@@ -191,6 +191,31 @@ class TestPreviewContracts(unittest.TestCase):
         self.assertTrue(self.doc.undo())
         self.assertSameAsBefore()
 
+    def test_opening_a_second_session_cancels_the_first_and_keeps_undo_whole(self):
+        # One document has one transaction: a new session replaces an open
+        # one (as a new tool replaces the last), cancelling it first, so the
+        # first leaves nothing behind and the second still commits and undoes
+        # as one step back to the state before ANY preview.
+        n = len(self.doc.UndoNames)
+        first = begin_preview([self.a])
+        first.move(V(10, 0, 0))
+        second = begin_preview([self.a])
+        self.assertFalse(first.is_active)
+        self.assertSameAsBefore()
+        second.move(V(0, 7, 0))
+        second.commit()
+        self.assertEqual(len(self.doc.UndoNames), n + 1)
+        self.assertTrue(self.doc.undo())
+        self.assertSameAsBefore()
+
+    def test_cancel_still_restores_if_other_code_used_a_transaction_meanwhile(self):
+        s = begin_preview([self.a])
+        s.rotate(37, V(-40, 15, 0), Z)
+        self.doc.openTransaction("something else")
+        self.doc.commitTransaction()
+        s.cancel()
+        self.assertSameAsBefore()
+
 
 class TestPreviewSelection(unittest.TestCase):
     """One object behaves exactly like a set of one, including a group."""

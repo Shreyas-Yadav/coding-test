@@ -71,6 +71,8 @@ test_scale_copy_leaves_the_original_alone (tests.test_modification.TestModifiers
 test_scale_copy_of_a_group_puts_the_copies_in_the_new_group (tests.test_modification.TestModifiers.test_scale_copy_of_a_group_puts_the_copies_in_the_new_group) ... FAIL
 test_scale_refuses_a_factor_that_is_not_a_vector (tests.test_modification.TestModifiers.test_scale_refuses_a_factor_that_is_not_a_vector) ... ERROR
 test_scaling_a_group_leaves_the_groups_own_placement_alone (tests.test_modification.TestModifiers.test_scaling_a_group_leaves_the_groups_own_placement_alone) ... FAIL
+test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame (tests.test_modification.TestModifiers.test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame) ... FAIL
+test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once (tests.test_modification.TestModifiers.test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once) ... FAIL
 test_scaling_base_and_array_together_still_resizes_the_copies (tests.test_modification.TestModifiers.test_scaling_base_and_array_together_still_resizes_the_copies) ... FAIL
 test_uniform_scale_of_a_wire_scales_its_points (tests.test_modification.TestModifiers.test_uniform_scale_of_a_wire_scales_its_points) ... ok
 test_angle_is_signed_by_the_normal (tests.test_modification.TestVecUtils.test_angle_is_signed_by_the_normal) ... ok
@@ -84,7 +86,9 @@ test_a_new_transform_replaces_the_last_one (tests.test_preview.TestPreviewContra
 test_a_zero_move_commits_as_one_step_that_changes_nothing (tests.test_preview.TestPreviewContracts.test_a_zero_move_commits_as_one_step_that_changes_nothing) ... ok
 test_a_zero_rotation_commits_as_one_step_that_changes_nothing (tests.test_preview.TestPreviewContracts.test_a_zero_rotation_commits_as_one_step_that_changes_nothing) ... ok
 test_cancel_restores_placements_and_derived_state_exactly (tests.test_preview.TestPreviewContracts.test_cancel_restores_placements_and_derived_state_exactly) ... FAIL
+test_cancel_still_restores_if_other_code_used_a_transaction_meanwhile (tests.test_preview.TestPreviewContracts.test_cancel_still_restores_if_other_code_used_a_transaction_meanwhile) ... FAIL
 test_committing_with_no_transform_set_is_still_one_undo_step (tests.test_preview.TestPreviewContracts.test_committing_with_no_transform_set_is_still_one_undo_step) ... ok
+test_opening_a_second_session_cancels_the_first_and_keeps_undo_whole (tests.test_preview.TestPreviewContracts.test_opening_a_second_session_cancels_the_first_and_keeps_undo_whole) ... FAIL
 test_what_is_committed_is_exactly_what_was_shown (tests.test_preview.TestPreviewContracts.test_what_is_committed_is_exactly_what_was_shown) ... FAIL
 test_a_cancelled_preview_leaves_nothing_for_a_later_recompute_to_trip_over (tests.test_preview.TestPreviewDownstream.test_a_cancelled_preview_leaves_nothing_for_a_later_recompute_to_trip_over) ... FAIL
 test_previewing_base_and_array_together_moves_the_copies_once (tests.test_preview.TestPreviewDownstream.test_previewing_base_and_array_together_moves_the_copies_once) ... FAIL
@@ -237,6 +241,36 @@ Traceback (most recent call last):
 AssertionError: False is not true
 
 ======================================================================
+FAIL: test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame (tests.test_modification.TestModifiers.test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 205, in test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame
+    self.assertEqual(self._element0_xrange(arr), (20, 40))
+AssertionError: Tuples differ: (10.0, 20.0) != (20, 40)
+
+First differing element 0:
+10.0
+20
+
+- (10.0, 20.0)
++ (20, 40)
+
+======================================================================
+FAIL: test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once (tests.test_modification.TestModifiers.test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_modification.py", line 194, in test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once
+    self.assertEqual(self._element0_xrange(arr), (-80, -60))
+AssertionError: Tuples differ: (-90.0, -80.0) != (-80, -60)
+
+First differing element 0:
+-90.0
+-80
+
+- (-90.0, -80.0)
++ (-80, -60)
+
+======================================================================
 FAIL: test_scaling_base_and_array_together_still_resizes_the_copies (tests.test_modification.TestModifiers.test_scaling_base_and_array_together_still_resizes_the_copies)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
@@ -273,6 +307,24 @@ Traceback (most recent call last):
 AssertionError: False is not true : Placement [Pos=Vector (12.8954, 61.1202, 0), Rotation (axis=Vector (0, 0, 1), angle=67 deg)] != Placement [Pos=Vector (30, 20, 0), Rotation (axis=Vector (0, 0, 1), angle=30 deg)]
 
 ======================================================================
+FAIL: test_cancel_still_restores_if_other_code_used_a_transaction_meanwhile (tests.test_preview.TestPreviewContracts.test_cancel_still_restores_if_other_code_used_a_transaction_meanwhile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 217, in test_cancel_still_restores_if_other_code_used_a_transaction_meanwhile
+    self.assertSameAsBefore()
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 135, in assertSameAsBefore
+    self.assertTrue(got.isSame(want, tol), f"{got} != {want}")
+AssertionError: False is not true : Placement [Pos=Vector (12.8954, 61.1202, 0), Rotation (axis=Vector (0, 0, 1), angle=67 deg)] != Placement [Pos=Vector (30, 20, 0), Rotation (axis=Vector (0, 0, 1), angle=30 deg)]
+
+======================================================================
+FAIL: test_opening_a_second_session_cancels_the_first_and_keeps_undo_whole (tests.test_preview.TestPreviewContracts.test_opening_a_second_session_cancels_the_first_and_keeps_undo_whole)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 203, in test_opening_a_second_session_cancels_the_first_and_keeps_undo_whole
+    self.assertFalse(first.is_active)
+AssertionError: True is not false
+
+======================================================================
 FAIL: test_what_is_committed_is_exactly_what_was_shown (tests.test_preview.TestPreviewContracts.test_what_is_committed_is_exactly_what_was_shown)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
@@ -284,7 +336,7 @@ AssertionError: False is not true : Placement [Pos=Vector (-25.5117, 83.6665, 0)
 FAIL: test_a_cancelled_preview_leaves_nothing_for_a_later_recompute_to_trip_over (tests.test_preview.TestPreviewDownstream.test_a_cancelled_preview_leaves_nothing_for_a_later_recompute_to_trip_over)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 256, in test_a_cancelled_preview_leaves_nothing_for_a_later_recompute_to_trip_over
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 281, in test_a_cancelled_preview_leaves_nothing_for_a_later_recompute_to_trip_over
     self.assertEqual([round(p.Base.x, 6) for p in self.arr.PlacementList],
 AssertionError: Lists differ: [0.0, 20.0, 40.0] != [100, 120, 140]
 
@@ -303,7 +355,7 @@ First differing element 0:
 FAIL: test_previewing_base_and_array_together_moves_the_copies_once (tests.test_preview.TestPreviewDownstream.test_previewing_base_and_array_together_moves_the_copies_once)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 263, in test_previewing_base_and_array_together_moves_the_copies_once
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 288, in test_previewing_base_and_array_together_moves_the_copies_once
     self.assertEqual(xs, [100, 120, 140])
 AssertionError: Lists differ: [200.0, 220.0, 240.0] != [100, 120, 140]
 
@@ -318,7 +370,7 @@ First differing element 0:
 FAIL: test_a_group_alone_and_a_group_in_a_list_preview_the_same_objects (tests.test_preview.TestPreviewSelection.test_a_group_alone_and_a_group_in_a_list_preview_the_same_objects)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 215, in test_a_group_alone_and_a_group_in_a_list_preview_the_same_objects
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 240, in test_a_group_alone_and_a_group_in_a_list_preview_the_same_objects
     self.assertEqual(alone_objs, listed.objects)
 AssertionError: Lists differ: [<App[30 chars]roup>] != [<App[30 chars]roup>, <Part::Part2DObjectPython object Wire>,[38 chars]002>]
 
@@ -339,7 +391,7 @@ First extra element 1:
 FAIL: test_a_group_alone_and_in_a_list_end_in_the_same_placements (tests.test_preview.TestPreviewSelection.test_a_group_alone_and_in_a_list_end_in_the_same_placements)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 224, in test_a_group_alone_and_in_a_list_end_in_the_same_placements
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 249, in test_a_group_alone_and_in_a_list_end_in_the_same_placements
     self.assertEqual(results[0].keys(), results[1].keys())
 AssertionError: dict_keys(['Group']) != dict_keys(['Group', 'Wire', 'Wire002'])
 
@@ -347,7 +399,7 @@ AssertionError: dict_keys(['Group']) != dict_keys(['Group', 'Wire', 'Wire002'])
 FAIL: test_an_object_listed_twice_is_transformed_once (tests.test_preview.TestPreviewSelection.test_an_object_listed_twice_is_transformed_once)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 236, in test_an_object_listed_twice_is_transformed_once
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 261, in test_an_object_listed_twice_is_transformed_once
     self.assertTrue(self.a.Placement.Base.isEqual(V(5, 0, 0), 1e-9))
 AssertionError: False is not true
 
@@ -355,11 +407,11 @@ AssertionError: False is not true
 FAIL: test_previewing_a_group_moves_its_contents_not_the_group_itself (tests.test_preview.TestPreviewSelection.test_previewing_a_group_moves_its_contents_not_the_group_itself)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 230, in test_previewing_a_group_moves_its_contents_not_the_group_itself
+  File "/private/tmp/claude-501/s/422789343130/scratchpad/base/cad/tests/test_preview.py", line 255, in test_previewing_a_group_moves_its_contents_not_the_group_itself
     self.assertTrue(self.a.Placement.Base.isEqual(V(10, 0, 0), 1e-9))
 AssertionError: False is not true
 
 ----------------------------------------------------------------------
-Ran 106 tests in 0.016s
+Ran 110 tests in 0.017s
 
-FAILED (failures=21, errors=2)
+FAILED (failures=25, errors=2)

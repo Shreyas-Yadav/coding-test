@@ -178,5 +178,32 @@ class TestModifiers(unittest.TestCase):
         self.assertAlmostEqual(arr.Shape.Area, 3 * 200, places=6)
 
 
+    def _element0_xrange(self, arr):
+        b = arr.Shape.Children[0]
+        pts = [arr.Placement.multVec(b.Placement.multVec(p)) for p in b.localPoints()]
+        return (round(min(p.x for p in pts), 6), round(max(p.x for p in pts), 6))
+
+    def test_scaling_base_and_array_about_an_off_origin_centre_moves_the_copies_once(self):
+        # The base's own copy (element 0) must land where scaling the base
+        # alone puts it: x in [10, 20] scaled x2 about x=100 is [-80, -60].
+        self.rect.Placement = App.Placement(App.Vector(10, 0, 0), App.Rotation())
+        arr = make_ortho_array(self.rect, n_x=3, n_y=1, n_z=1, doc=self.doc)
+        self.doc.recompute()
+        scale([self.rect, arr], App.Vector(2, 2, 2), App.Vector(100, 0, 0))
+        self.doc.recompute()
+        self.assertEqual(self._element0_xrange(arr), (-80, -60))
+
+    def test_scaling_base_and_a_moved_array_reads_the_centre_in_the_arrays_frame(self):
+        # Element 0 is shown at x in [60, 70] (array shifted +50); scaled x2
+        # about x=100 it belongs at [20, 40].
+        self.rect.Placement = App.Placement(App.Vector(10, 0, 0), App.Rotation())
+        arr = make_ortho_array(self.rect, n_x=3, n_y=1, n_z=1, doc=self.doc)
+        arr.Placement = App.Placement(App.Vector(50, 0, 0), App.Rotation())
+        self.doc.recompute()
+        scale([self.rect, arr], App.Vector(2, 2, 2), App.Vector(100, 0, 0))
+        self.doc.recompute()
+        self.assertEqual(self._element0_xrange(arr), (20, 40))
+
+
 if __name__ == "__main__":
     unittest.main()

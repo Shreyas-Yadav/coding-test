@@ -41,7 +41,7 @@ found the preview session half built. Dragging back and forth piled the moves
 on top of each other. Accepting applied the move a second time. Undo didn't go
 back far enough, and Cancel left arrays showing stale copies. Underneath that
 were older bugs in the arrays themselves, which reported wrong counts and
-wrong positions without crashing. B's suite went from 75 tests to 106, and all
+wrong positions without crashing. B's suite went from 75 tests to 110, and all
 of them pass.
 
 ## Findings
@@ -176,6 +176,15 @@ that. Then, while working on Scale, I noticed that this same filter would stop
 `scale([box, array])` from resizing the box at all (B12). A scale can't be
 carried by the array's position, so Scale is exempt.
 
+**Bugs the final review found.** After all the steps, a fresh reviewer checked
+the whole branch and found two more. Scaling a base and its array together
+about a centre that isn't the origin still shifted the copies twice. The base
+was scaled about the centre, and then the array's own position was scaled as
+well. My test had used the origin as the centre, where the extra shift happens
+to be exactly zero (B13). And the document has only one transaction slot. So
+if other code used a transaction while a preview was open, or a second preview
+was opened on the same document, Cancel quietly restored nothing (B14).
+
 ## Root causes
 
 Most of the feature bugs come from one assumption: that 0 means "nothing".
@@ -258,6 +267,14 @@ I removed the shortcut from the Array only. A Wire keeps it, because nothing
 sits upstream of a Wire. Rebuilding gives the same answer whenever the
 shortcut would have been right.
 
+For B13, when an array and its base are scaled together, only the base is
+scaled, and the centre is read in the array's frame, because the base's own
+copy is drawn through the array's position. The array's position is left
+alone. For B14, opening a new session on a document cancels the one already
+open, the way picking a new tool ends the last one. And if Cancel finds that
+its transaction was used up by other code, it puts the original placements
+back by hand and rebuilds, so it still restores.
+
 ## Changes made
 
 The biggest change is the single height function in `pricing.js`, with
@@ -306,10 +323,10 @@ numbers by hand, for example the lobby is 40.8 ft × 30.8 ft = 1256.64 SF, and
 after halving the drawing scale it should be a quarter of that, 314.16 SF,
 which is what the fixed code now gives.
 
-For B, all 75 original tests still pass, and I added 31, in `test_preview.py`,
+For B, all 75 original tests still pass, and I added 35, in `test_preview.py`,
 `test_array.py` and `test_modification.py`. Their fixtures deliberately start
 away from the origin and already rotated, because that's where the frame bugs
-hide. 23 of the 31 fail on the original code
+hide. 27 of the 35 fail on the original code
 (`evidence/cad/red-run-against-baseline.txt`). The 8 that pass are guards for
 things that must keep working, for example "a zero move commits as one undo
 step that changes nothing". Some of the guards are a story of their own. The
@@ -360,11 +377,13 @@ project's units, which might be metres. And supporting materials like paint
 and adhesive are calculated before the waste allowance is added, which may or
 may not be intended.
 
-In B, three things are left. The document has only one transaction slot, so
-while a preview is open, nothing else should open a transaction, and two
-sessions open on one document at the same time would clash. The tools would
-need to guarantee one session at a time, or the kernel would need nested
-transactions. Scale has no preview, because a stretch can't be expressed as a
+In B, three things are left. The document has only one transaction slot. A
+second session now cancels the first, and Cancel survives other code using the
+slot. But a transaction that other code opens *before* a session starts is
+still taken over, and if other code commits during a session, the session's
+commit adds no undo step of its own. Fixing that properly needs a public "is a
+transaction open?" query or nested transactions in the kernel, and the kernel
+stand-in is out of scope. Scale has no preview, because a stretch can't be expressed as a
 placement and the session holds one placement. That's a design decision, not
 an hour's work. And when a circular array's base is away from its `Center`,
 the number of copies per ring is still worked out from `RadialDistance`
@@ -443,7 +462,12 @@ pointed out that fixing the array shortcut alone would send co-selected
 copies twice as far. I rejected wiring in the unused `is_modification_allowed`
 helper, which it raised as an option, because that would forbid moving an
 array's base, and the brief requires that to work. The test suite caught B12,
-a regression in my own filter change, before it was committed.
+a regression in my own filter change, before it was committed. A fresh
+reviewer on the finished branch found B13 and B14. I fixed both, with tests
+that failed first. I didn't take its suggestion to refuse a second session
+with an error. A test that opens `begin_preview(a)` and `begin_preview([a])`
+back to back to compare them is perfectly reasonable, and it would crash, so
+the new session cancels the old one instead.
 
 ## Anything else
 
