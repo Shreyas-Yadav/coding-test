@@ -65,7 +65,7 @@ def get_group_contents(objects):
     return out
 
 
-def filter_objects(objects, copy=False):
+def filter_objects(objects, copy=False, scale=False):
     """Drop what a modifier must not act on directly.
 
     An array's elements are derived from its Base, so moving an element is
@@ -74,7 +74,9 @@ def filter_objects(objects, copy=False):
     move would reach every copy twice (once through the Base, once through the
     array's own placement). A Base selected WITHOUT its array is kept, and the
     array follows it. When copying, nothing is dropped: copies of both are
-    independent objects.
+    independent objects. When scaling, nothing is dropped either: a scale is
+    not a placement, so the array's placement cannot carry the size change and
+    the Base has to be scaled itself.
 
     Duplicates are dropped too, keeping the first occurrence.
     """
@@ -83,7 +85,7 @@ def filter_objects(objects, copy=False):
         if obj in out:
             continue
         out.append(obj)
-    if copy:
+    if copy or scale:
         return out
     bases = {id(o.Base) for o in out
              if get_type(o) in ARRAY_TYPES and getattr(o, "Base", None) is not None}

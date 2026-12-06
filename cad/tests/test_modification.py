@@ -12,6 +12,7 @@ from draftfunctions.move import move, move_vertex, move_edge, copy_moved_edge
 from draftfunctions.rotate import rotate, rotate_edge, rotate_vector_from_center
 from draftfunctions.scale import scale
 from draftmake.make_wire import make_rectangle, make_wire
+from draftmake.make_array import make_ortho_array
 from draftutils import utils
 
 
@@ -136,6 +137,45 @@ class TestModifiers(unittest.TestCase):
         group.addObject(other)
         move(group, App.Vector(0, 0, 5))
         self.assertTrue(other.Placement.Base.isEqual(App.Vector(0, 0, 5), 1e-9))
+
+
+    def _group_with(self, obj):
+        group = self.doc.addObject("App::DocumentObjectGroup", "Group")
+        group.addObject(obj)
+        return group
+
+    def test_scale_copy_of_a_group_puts_the_copies_in_the_new_group(self):
+        group = self._group_with(self.rect)
+        before = list(self.doc.Objects)
+        scale(group, App.Vector(2, 2, 1), App.Vector(0, 0, 0), copy=True)
+        new_groups = [o for o in self.doc.Objects
+                      if o not in before and o.isDerivedFrom("App::DocumentObjectGroup")]
+        self.assertEqual(len(new_groups), 1)
+        self.assertEqual(len(new_groups[0].Group), 1)
+        self.assertNotIn(new_groups[0].Group[0], before)
+        self.assertEqual(group.Group, [self.rect])
+
+    def test_scaling_a_group_leaves_the_groups_own_placement_alone(self):
+        group = self._group_with(self.rect)
+        group.Placement = App.Placement(App.Vector(7, 0, 0), App.Rotation())
+        scale(group, App.Vector(2, 2, 2), App.Vector(0, 0, 0))
+        self.assertTrue(group.Placement.Base.isEqual(App.Vector(7, 0, 0), 1e-9))
+
+    def test_scale_refuses_a_factor_that_is_not_a_vector(self):
+        with self.assertRaises(TypeError):
+            scale(self.rect, 2)
+
+
+    def test_scaling_base_and_array_together_still_resizes_the_copies(self):
+        # Unlike a move, a scale cannot be carried by the array's placement
+        # (it only scales positions), so a co-selected Base must still be
+        # scaled or the copies would silently keep their old size.
+        arr = make_ortho_array(self.rect, n_x=3, n_y=1, n_z=1, doc=self.doc)
+        self.doc.recompute()
+        scale([self.rect, arr], App.Vector(2, 2, 1), App.Vector(0, 0, 0))
+        self.doc.recompute()
+        self.assertAlmostEqual(self.rect.Area, 200, places=6)
+        self.assertAlmostEqual(arr.Shape.Area, 3 * 200, places=6)
 
 
 if __name__ == "__main__":

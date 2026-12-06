@@ -31,15 +31,34 @@ def scale(objects, scale_factor=App.Vector(1, 1, 1), center=App.Vector(0, 0, 0),
     that carry their own points can be scaled non-uniformly; everything else
     has its position scaled and its size left alone.
     """
+    utils.type_check([(scale_factor, App.Vector), (center, App.Vector),
+                      (copy, bool)], "scale")
     if not isinstance(objects, list):
         objects = [objects]
     if not objects:
         return None
 
-    objs = utils.filter_objects(utils.get_group_contents(objects), copy)
+    objs = utils.filter_objects(utils.get_group_contents(objects), copy, scale=True)
     newobjs = []
+    newgroups = {}
+
+    # As in move() and rotate(): a copied group is a NEW, empty group that the
+    # copies of its contents go into, never a clone that still lists the
+    # originals.
+    if copy:
+        for obj in objs:
+            if obj.isDerivedFrom("App::DocumentObjectGroup") and obj.Name not in newgroups:
+                newgroups[obj.Name] = obj.Document.addObject(
+                    obj.TypeId, utils.get_real_name(obj.Name)
+                )
 
     for obj in objs:
+        if obj.isDerivedFrom("App::DocumentObjectGroup"):
+            # a group's contents are scaled; the group itself is not
+            newobj = newgroups[obj.Name] if copy else obj
+            newobjs.append(newobj)
+            continue
+
         newobj = make_copy.make_copy(obj) if copy else obj
 
         if utils.get_type(newobj) == "Wire":
@@ -57,6 +76,10 @@ def scale(objects, scale_factor=App.Vector(1, 1, 1), center=App.Vector(0, 0, 0),
             newobj.Placement = pla
 
         newobjs.append(newobj)
+        if copy:
+            for parent in obj.InList:
+                if parent.isDerivedFrom("App::DocumentObjectGroup") and parent in objs:
+                    newgroups[parent.Name].addObject(newobj)
 
     if not copy or params.get_param("selectBaseObjects"):
         gui_utils.select(objs)
