@@ -20,7 +20,7 @@ array's centre. `1dda37c` fixes Scale. `821efbe` adds the evidence and this writ
 branch then found ten more problems, fixed in `ce74815` (circular rings),
 `e56b393` (a base shared between arrays), `d3c4867` (scaling an array with
 its base) and `a958370` (the preview's transaction edge cases). The last
-commit refreshes the evidence and this write-up.
+two commits refresh the evidence and this write-up.
 
 ## Summary
 
