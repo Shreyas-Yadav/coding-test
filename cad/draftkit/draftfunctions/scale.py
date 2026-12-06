@@ -41,20 +41,34 @@ def scale(objects, scale_factor=App.Vector(1, 1, 1), center=App.Vector(0, 0, 0),
     objs = utils.filter_objects(utils.get_group_contents(objects), copy, scale=True)
     newobjs = []
     newgroups = {}
+    copies = {}
 
-    # An array selected together with its Base: the Base is scaled (that is
-    # the only way the copies change size) and the array's placement is left
-    # alone, otherwise every copy would be shifted twice. The Base's own copy
-    # is shown through the array's placement, so the centre is read in the
-    # array's frame.
-    base_centre = {}
-    co_selected_arrays = set()
-    if not copy:
-        for obj in objs:
-            base = getattr(obj, "Base", None)
-            if utils.get_type(obj) in utils.ARRAY_TYPES and base in objs:
-                co_selected_arrays.add(obj.Name)
-                base_centre.setdefault(base.Name, obj.Placement.inverse().multVec(center))
+    def scaled(point):
+        return scale_vector_from_center(point, scale_factor, center)
+
+    # An Array selected together with its Base scales as one arrangement.
+    # Its placement cannot carry a size change, so instead:
+    #   * the Base is scaled as it is SEEN through the array's placement
+    #     (its own copy is drawn there), so the centre and the factor's axes
+    #     are the global ones even when the array is moved or turned;
+    #   * the array's placement is left alone (scaling it too would shift
+    #     every copy twice), and its spacing parameters are scaled instead.
+    pairs = {}
+    for obj in objs:
+        base = getattr(obj, "Base", None)
+        if utils.get_type(obj) in utils.ARRAY_TYPES and base in objs:
+            pairs.setdefault(base.Name, []).append(obj)
+    uniform = scale_factor.x == scale_factor.y == scale_factor.z
+    for arrays in pairs.values():
+        first = arrays[0].Placement
+        if any(not a.Placement.isSame(first, 1e-9) for a in arrays[1:]):
+            raise ValueError("scale: one Base under arrays with different placements "
+                             "can only be scaled once, so it cannot be right for all of them")
+        if not uniform and any(getattr(a, "ArrayType", "ortho") != "ortho" for a in arrays):
+            raise ValueError("scale: a polar or circular array cannot be stretched "
+                             "unevenly; its copies would have to leave their circle")
+    view = {name: App.Placement(arrays[0].Placement) for name, arrays in pairs.items()}
+    paired_arrays = {a.Name for arrays in pairs.values() for a in arrays}
 
     # As in move() and rotate(): a copied group is a NEW, empty group that the
     # copies of its contents go into, never a clone that still lists the
@@ -74,22 +88,28 @@ def scale(objects, scale_factor=App.Vector(1, 1, 1), center=App.Vector(0, 0, 0),
             continue
 
         newobj = make_copy.make_copy(obj) if copy else obj
-        centre = base_centre.get(obj.Name, center)
+        copies[obj.Name] = newobj
+        seen_through = view.get(obj.Name, App.Placement())
 
-        if obj.Name in co_selected_arrays:
-            pass  # carried by its Base, see above
+        if obj.Name in paired_arrays:
+            _scale_array_spacing(newobj, scale_factor, scaled)
+        elif utils.get_type(newobj) == "Wire" and uniform:
+            # An even scale moves the wire's anchor (its placement) and scales
+            # its points about that anchor: the same shape in the same place,
+            # but anything built from the anchor -- a circular array's rings --
+            # now sees where the wire really went.
+            pla = newobj.Placement
+            frame = seen_through.multiply(pla)
+            newobj.Points = [App.Vector(p).multiply(scale_factor.x) for p in newobj.Points]
+            pla.Base = seen_through.inverse().multVec(scaled(frame.Base))
+            newobj.Placement = pla
         elif utils.get_type(newobj) == "Wire":
-            glp = newobj.getGlobalPlacement()
-            points = [
-                glp.inverse().multVec(
-                    scale_vector_from_center(glp.multVec(p), scale_factor, centre)
-                )
-                for p in newobj.Points
-            ]
-            newobj.Points = points
+            frame = seen_through.multiply(newobj.getGlobalPlacement())
+            newobj.Points = [frame.inverse().multVec(scaled(frame.multVec(p)))
+                             for p in newobj.Points]
         elif hasattr(newobj, "Placement"):
             pla = newobj.Placement
-            pla.Base = scale_vector_from_center(pla.Base, scale_factor, centre)
+            pla.Base = seen_through.inverse().multVec(scaled(seen_through.multVec(pla.Base)))
             newobj.Placement = pla
 
         newobjs.append(newobj)
@@ -98,9 +118,50 @@ def scale(objects, scale_factor=App.Vector(1, 1, 1), center=App.Vector(0, 0, 0),
                 if parent.isDerivedFrom("App::DocumentObjectGroup") and parent in objs:
                     newgroups[parent.Name].addObject(newobj)
 
+    # A copied array goes with the copied Base, not the original one.
+    if copy:
+        for base_name, arrays in pairs.items():
+            for a in arrays:
+                copies[a.Name].Base = copies[base_name]
+
     if not copy or params.get_param("selectBaseObjects"):
         gui_utils.select(objs)
     else:
         gui_utils.select(newobjs)
 
     return newobjs[0] if len(newobjs) == 1 else newobjs
+
+
+def _scale_array_spacing(arr, scale_factor, scaled):
+    """Scale an array's spacing parameters as the scale is seen globally.
+
+    Intervals and the centre are in the array's own frame (its placement is
+    applied on top of the derived elements), so each is taken out to the
+    global frame, scaled there, and brought back. Radial and tangential
+    distances only occur for uniform factors (an uneven stretch of a circular
+    array is refused before this is reached).
+    """
+    pla = arr.Placement
+    rot = pla.Rotation
+
+    def vector(v):
+        g = rot.multVec(App.Vector(v))
+        return rot.inverted().multVec(
+            App.Vector(g.x * scale_factor.x, g.y * scale_factor.y, g.z * scale_factor.z))
+
+    def point(p):
+        return pla.inverse().multVec(scaled(pla.multVec(App.Vector(p))))
+
+    kind = getattr(arr, "ArrayType", None)
+    if kind == "ortho":
+        arr.IntervalX = vector(arr.IntervalX)
+        arr.IntervalY = vector(arr.IntervalY)
+        arr.IntervalZ = vector(arr.IntervalZ)
+    elif kind in ("polar", "circular"):
+        if not getattr(arr, "AxisReference", None):
+            arr.Center = point(arr.Center)
+        if kind == "polar":
+            arr.IntervalAxis = vector(arr.IntervalAxis)
+        else:
+            arr.RadialDistance = float(arr.RadialDistance) * scale_factor.x
+            arr.TangentialDistance = float(arr.TangentialDistance) * scale_factor.x
