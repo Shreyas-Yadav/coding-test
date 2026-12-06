@@ -13,8 +13,8 @@ B was done on the branch `cad-preview-fixes`, one commit per step, each with
 its tests. `4602ccf` and `f661a3e` finish the preview session. `e64a422` makes
 the Array rebuild correctly and stops co-selected objects moving twice.
 `a70e91e` makes a zero-element array say Count 0. `732d548` fixes the circular
-array's centre. `1dda37c` fixes Scale. The last commit adds the evidence and
-this write-up.
+array's centre. `1dda37c` fixes Scale. `821efbe` adds the evidence and this write-up,
+and `70cb85a` fixes the two problems a final review of the branch found.
 
 ## Summary
 
