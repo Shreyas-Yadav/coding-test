@@ -51,10 +51,8 @@ I finished the feature and fixed those bugs. B's suite went from 75 tests to
 
 ## Findings
 
-A visual version of everything below, with a before-and-after trace for each
-bug, is in `review-notes/takeoff-fixes.html`. Every bug was reproduced with a
-small script in `evidence/` before I touched the code, so I knew it was real
-and not a misreading.
+Every bug was reproduced with a small script in `evidence/` before I touched
+the code, so I knew it was real and not a misreading.
 
 **The feature: zero kept turning into nine.** The first thing I noticed was
 the line that picks a wall's height: `own height || default height`. In
@@ -453,8 +451,7 @@ already adds one.
 
 I used Claude Code for most of Assessment A: to read and map the code, write
 small scripts that reproduced each suspected bug, write tests before each fix,
-make the fixes, run a code review over my own changes, and build the visual
-walkthrough page.
+make the fixes, and run a code review over my own changes.
 
 The clearest wins were the two kinds of checking. Comparing the original and
 fixed code on the same old files found a bug in my own fix (#17), and the code
