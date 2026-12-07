@@ -54,6 +54,8 @@ I finished the feature and fixed those bugs. B's suite went from 75 tests to
 Every bug was reproduced with a small script in `evidence/` before I touched
 the code, so I knew it was real and not a misreading.
 
+### Assessment A
+
 **The feature: zero kept turning into nine.** The first thing I noticed was
 the line that picks a wall's height: `own height || default height`. In
 JavaScript, 0 counts as "false", so `0 || 9` gives 9. A 30 ft wall set to 0 ft
